@@ -90,7 +90,7 @@ export class SchedulerCardEditor extends HTMLElement {
             v === undefined ||
             v === null ||
             (ON_BY_DEFAULT.includes(k) && v === true) ||
-            ((k === "show_header_toggle" || k === "show_entities") && v === false) ||
+            ((k === "show_header_toggle" || k === "show_entities" || k === "expanded") && v === false) ||
             (k === "illustration_theme" && v === "auto") ||
             (k === "sort_by" && v === "name") ||
             (k === "time_step" && v === 15) ||
