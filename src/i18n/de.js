@@ -86,6 +86,7 @@ export default {
   err_toggle: "{count} von {total} Zeitplänen konnten nicht geändert werden",
   next_actions: "Anstehende Aktionen",
   zoom: "Detail-Schaltfläche",
+  expanded: "Immer die vollständige Karte zeigen",
   language: "Sprache",
   lang_auto: "Automatisch",
   starts_on: "Beginnt am {date}",

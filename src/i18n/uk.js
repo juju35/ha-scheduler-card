@@ -90,6 +90,7 @@ export default {
   err_toggle: "Не вдалося змінити {count} з {total} розкладів",
   next_actions: "Найближчі дії",
   zoom: "Кнопка деталей",
+  expanded: "Завжди показувати повну картку",
   language: "Мова",
   lang_auto: "Автоматично",
   starts_on: "Почнеться {date}",

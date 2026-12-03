@@ -86,6 +86,7 @@ export default {
   err_toggle: "Não foi possível alterar {count} de {total} agendamentos",
   next_actions: "Próximas ações",
   zoom: "Botão de detalhe",
+  expanded: "Mostrar sempre o cartão completo",
   language: "Idioma",
   lang_auto: "Automático",
   starts_on: "Começa a {date}",

@@ -88,6 +88,7 @@ export default {
   err_toggle: "Neizdevās mainīt {count} no {total} grafikiem",
   next_actions: "Gaidāmās darbības",
   zoom: "Detaļu poga",
+  expanded: "Vienmēr rādīt pilno karti",
   language: "Valoda",
   lang_auto: "Automātiski",
   starts_on: "Sākas {date}",

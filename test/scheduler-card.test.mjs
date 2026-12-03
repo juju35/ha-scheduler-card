@@ -562,6 +562,18 @@ test("mini card: the next actions, the detail button to the full card, folded ba
   assert.ok(!/class="zoom/.test(card(sc.SchedulerMiniCard, { zoom: false })._render()));
 });
 
+test("mini card: expanded: true always shows the full card, with no detail button and no fold (#35)", () => {
+  const el = card(sc.SchedulerMiniCard, { expanded: true });
+  const html = el._render();
+  assert.equal(html, card(sc.SchedulerCard)._render());
+  assert.ok(!/class="nr"/.test(html));
+  assert.deepEqual(el.getGridOptions(), card(sc.SchedulerCard).getGridOptions());
+  el._onFold({ composedPath: () => [] });
+  assert.equal(el._render(), html);
+  const names = JSON.stringify(new sc.SchedulerMiniCardEditor()._schema.call({ _hass: null, _config: {}, constructor: sc.SchedulerMiniCardEditor }));
+  assert.ok(names.includes('"expanded"'));
+});
+
 test("visual editor: data and schema set again only when they change", () => {
   const ed = new sc.SchedulerCardEditor();
   ed.setConfig({ type: "custom:scheduler-card" });

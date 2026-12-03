@@ -90,6 +90,7 @@ export default {
   err_toggle: "{count} od {total} urnikov ni bilo mogoče spremeniti",
   next_actions: "Prihajajoča dejanja",
   zoom: "Gumb za podrobnosti",
+  expanded: "Vedno prikaži celotno kartico",
   language: "Jezik",
   lang_auto: "Samodejno",
   starts_on: "Začne se {date}",

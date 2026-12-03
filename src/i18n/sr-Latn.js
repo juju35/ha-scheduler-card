@@ -88,6 +88,7 @@ export default {
   err_toggle: "Nije moguće promeniti {count} od {total} rasporeda",
   next_actions: "Predstojeće radnje",
   zoom: "Dugme za detalje",
+  expanded: "Uvek prikaži celu karticu",
   language: "Jezik",
   lang_auto: "Automatski",
   starts_on: "Počinje {date}",

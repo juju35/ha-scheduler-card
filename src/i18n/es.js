@@ -86,6 +86,7 @@ export default {
   err_toggle: "No se pudieron cambiar {count} de {total} programaciones",
   next_actions: "Próximas acciones",
   zoom: "Botón de detalle",
+  expanded: "Mostrar siempre la tarjeta completa",
   language: "Idioma",
   lang_auto: "Automático",
   starts_on: "Empieza el {date}",

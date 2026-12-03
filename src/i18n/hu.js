@@ -86,6 +86,7 @@ export default {
   err_toggle: "{total} ütemezésből {count} nem módosítható",
   next_actions: "Közelgő műveletek",
   zoom: "Részletek gomb",
+  expanded: "Mindig a teljes kártya megjelenítése",
   language: "Nyelv",
   lang_auto: "Automatikus",
   starts_on: "Kezdés: {date}",

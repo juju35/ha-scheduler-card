@@ -86,6 +86,7 @@ export default {
   err_toggle: "Modification impossible pour {count} plannings sur {total}",
   next_actions: "Actions à venir",
   zoom: "Bouton détail",
+  expanded: "Toujours afficher la carte complète",
   language: "Langue",
   lang_auto: "Automatique",
   starts_on: "Commence le {date}",

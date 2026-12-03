@@ -90,6 +90,7 @@ export default {
   err_toggle: "Nepodarilo sa zmeniť {count} z {total} plánov",
   next_actions: "Nadchádzajúce akcie",
   zoom: "Tlačidlo podrobností",
+  expanded: "Vždy zobraziť celú kartu",
   language: "Jazyk",
   lang_auto: "Automaticky",
   starts_on: "Začína {date}",

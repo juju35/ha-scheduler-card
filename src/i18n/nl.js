@@ -86,6 +86,7 @@ export default {
   err_toggle: "{count} van {total} schema's konden niet worden gewijzigd",
   next_actions: "Komende acties",
   zoom: "Detailknop",
+  expanded: "Altijd de volledige kaart tonen",
   language: "Taal",
   lang_auto: "Automatisch",
   starts_on: "Begint op {date}",

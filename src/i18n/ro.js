@@ -88,6 +88,7 @@ export default {
   err_toggle: "Nu s-au putut modifica {count} din {total} programări",
   next_actions: "Acțiuni următoare",
   zoom: "Buton de detalii",
+  expanded: "Afișează mereu cardul complet",
   language: "Limbă",
   lang_auto: "Automat",
   starts_on: "Începe pe {date}",

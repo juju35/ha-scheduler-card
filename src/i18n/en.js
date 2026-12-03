@@ -86,6 +86,7 @@ export default {
   err_toggle: "{count} of {total} schedules could not be changed",
   next_actions: "Upcoming actions",
   zoom: "Detail button",
+  expanded: "Always show the full card",
   language: "Language",
   lang_auto: "Automatic",
   starts_on: "Starts {date}",

@@ -90,6 +90,7 @@ export default {
   err_toggle: "Nie udało się zmienić {count} z {total} harmonogramów",
   next_actions: "Nadchodzące akcje",
   zoom: "Przycisk szczegółów",
+  expanded: "Zawsze pokazuj pełną kartę",
   language: "Język",
   lang_auto: "Automatycznie",
   starts_on: "Zaczyna się {date}",

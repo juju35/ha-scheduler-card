@@ -43,7 +43,7 @@ export class SchedulerCardEditor extends HTMLElement {
   _schema() {
     const tr = (k) => t(this._hass, this._config, k);
     const toggles = ["illustration", "show_disabled", "editable", "show_badges", "show_header_toggle", "show_condition_status", "condition_status_animation", "show_entities"];
-    if (this.constructor.mini) toggles.push("zoom");
+    if (this.constructor.mini) toggles.push("zoom", "expanded");
     const grid = [
       {
         name: "illustration_theme",
@@ -90,7 +90,7 @@ export class SchedulerCardEditor extends HTMLElement {
             v === undefined ||
             v === null ||
             (ON_BY_DEFAULT.includes(k) && v === true) ||
-            ((k === "show_header_toggle" || k === "show_entities") && v === false) ||
+            ((k === "show_header_toggle" || k === "show_entities" || k === "expanded") && v === false) ||
             (k === "illustration_theme" && v === "auto") ||
             (k === "sort_by" && v === "name") ||
             (k === "time_step" && v === 15) ||

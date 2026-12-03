@@ -86,6 +86,7 @@ export default {
   err_toggle: "Impossibile modificare {count} programmazioni su {total}",
   next_actions: "Prossime azioni",
   zoom: "Pulsante dettagli",
+  expanded: "Mostra sempre la scheda completa",
   language: "Lingua",
   lang_auto: "Automatica",
   starts_on: "Inizia il {date}",

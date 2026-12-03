@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 - 2026-12-03
+
+### Features
+- **`expanded` option on the mini card** (#35): `expanded: true` keeps the full card shown for good under the `custom:scheduler-mini-card` type — no detail button, nothing folds it back, the same view as `custom:scheduler-card`. When another dashboard resource already registers `custom:scheduler-card`, the full card stays available this way. Also a toggle in the mini card's visual editor.
+
 ## 1.8.2 - 2026-11-24
 
 ### Fixes

@@ -86,6 +86,7 @@ export default {
   err_toggle: "{count} av {total} scheman kunde inte ändras",
   next_actions: "Kommande åtgärder",
   zoom: "Detaljknapp",
+  expanded: "Visa alltid hela kortet",
   language: "Språk",
   lang_auto: "Automatiskt",
   starts_on: "Börjar {date}",
