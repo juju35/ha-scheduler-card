@@ -90,6 +90,7 @@ export default {
   err_toggle: "Не удалось изменить {count} из {total} расписаний",
   next_actions: "Ближайшие действия",
   zoom: "Кнопка подробностей",
+  expanded: "Всегда показывать полную карточку",
   language: "Язык",
   lang_auto: "Автоматически",
   starts_on: "Начнётся {date}",

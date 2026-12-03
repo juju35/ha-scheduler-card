@@ -86,6 +86,7 @@ export default {
   err_toggle: "{count} af {total} tidsplaner kunne ikke ændres",
   next_actions: "Kommende handlinger",
   zoom: "Detaljeknap",
+  expanded: "Vis altid hele kortet",
   language: "Sprog",
   lang_auto: "Automatisk",
   starts_on: "Starter {date}",

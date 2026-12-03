@@ -86,6 +86,7 @@ export default {
   err_toggle: "Δεν ήταν δυνατή η αλλαγή {count} από {total} προγράμματα",
   next_actions: "Επερχόμενες ενέργειες",
   zoom: "Κουμπί λεπτομερειών",
+  expanded: "Να εμφανίζεται πάντα η πλήρης κάρτα",
   language: "Γλώσσα",
   lang_auto: "Αυτόματα",
   starts_on: "Ξεκινά {date}",

@@ -86,6 +86,7 @@ export default {
   err_toggle: "{count} от {total} графика не можаха да бъдат променени",
   next_actions: "Предстоящи действия",
   zoom: "Бутон за детайли",
+  expanded: "Винаги показвай пълната карта",
   language: "Език",
   lang_auto: "Автоматично",
   starts_on: "Започва на {date}",

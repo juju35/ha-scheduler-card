@@ -16,7 +16,7 @@ export class SchedulerMiniCard extends SchedulerCard {
     this._onFold = (ev) => {
       // The click that closed the popup or the weekly grid only does that.
       if (this._closedBy === ev) return;
-      if (this._zoomed && !inDialog(ev)) this._setZoom(false);
+      if (this._zoomed && !this._expanded() && !inDialog(ev)) this._setZoom(false);
     };
   }
 
@@ -35,13 +35,23 @@ export class SchedulerMiniCard extends SchedulerCard {
     this._zoomed = false;
   }
 
+  // `expanded: true` keeps the full card shown for good, as `custom:scheduler-card` would (#35): no detail button,
+  // nothing folds it back.
+  _expanded() {
+    return this._config?.expanded === true;
+  }
+
+  _full() {
+    return this._zoomed || this._expanded();
+  }
+
   getCardSize() {
-    if (this._zoomed) return super.getCardSize();
+    if (this._full()) return super.getCardSize();
     return this._config?.illustration === false ? 2 : 4;
   }
 
   getGridOptions() {
-    return this._zoomed ? super.getGridOptions() : { columns: 6, min_columns: 6 };
+    return this._full() ? super.getGridOptions() : { columns: 6, min_columns: 6 };
   }
 
   _setZoom(zoomed) {
@@ -64,18 +74,18 @@ export class SchedulerMiniCard extends SchedulerCard {
   }
 
   _extraStyle() {
-    return this._zoomed ? ZOOM_STYLE : "";
+    return this._zoomed && !this._expanded() ? ZOOM_STYLE : "";
   }
 
   _zoomButton(cls = "") {
-    if (this._config.zoom === false) return "";
+    if (this._config.zoom === false || this._expanded()) return "";
     const z = this._zoomed;
     const label = esc(this._t(z ? "zoom_out" : "zoom_in"));
     return `<button class="zoom ${cls}" title="${label}" aria-label="${label}" aria-expanded="${z}">${svgIcon(z ? ICONS.collapse : ICONS.expand)}</button>`;
   }
 
   _render() {
-    if (this._zoomed) return super._render();
+    if (this._full()) return super._render();
     if (!discover(this._hass).length) return this._noEntities();
     const models = this._models();
     const now = this._now();

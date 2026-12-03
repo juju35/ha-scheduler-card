@@ -180,6 +180,13 @@ next_actions: 5
 zoom: true
 ```
 
+If another dashboard resource already registers `custom:scheduler-card`, the mini card with `expanded: true` gives the full card under its own type:
+
+```yaml
+type: custom:scheduler-mini-card
+expanded: true
+```
+
 ### Options reference
 
 | Option | Card | Default | Description |
@@ -208,6 +215,7 @@ zoom: true
 | `illustration_theme` | both | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme, evening in the two hours before sunset with a light theme), `day` or `night` |
 | `next_actions` | mini | `3` | Number of upcoming actions listed (1 to 10) |
 | `zoom` | mini | `true` | Detail button at the top right: unfolds the full card and back (`false` removes it). The full card's options above apply to the unfolded view and are also set in the mini card's visual editor |
+| `expanded` | mini | `false` | Always show the full card, with no detail button and nothing that folds it back — the same view as `custom:scheduler-card`. Useful when another card already registers the `custom:scheduler-card` type in your dashboard resources |
 | `language` | both | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 
 
