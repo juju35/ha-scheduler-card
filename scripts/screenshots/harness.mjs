@@ -99,6 +99,7 @@ export const openPage = async (browser, { theme, width, label = "", now = NOW })
   await page.setContent(pageHtml(theme, width));
   await page.addScriptTag({ content: HA_ELEMENTS(iconsFor(["mdi:fire", "mdi:blinds", "mdi:lightbulb", "mdi:water", "mdi:home", "mdi:wall-sconce-flat", "mdi:outdoor-lamp"])) });
   await page.addScriptTag({ content: PAGE_HASS });
+  await page.addScriptTag({ content: PAGE_ANIMATIONS });
   await page.addScriptTag({ content: cardJs() });
   return page;
 };
@@ -113,6 +114,19 @@ const PAGE_HASS = `window.__mockHass = (h) => {
     return v.charAt(0).toUpperCase() + v.slice(1);
   };
   return h;
+};`;
+
+// Every animation of the page, shadow trees included, as a page function. Element.getAnimations() leaves out the
+// animations of its ::before / ::after (the "now" dot's beat, the conditions dot's ping), which then kept running
+// and were caught at any phase; a document's or shadow root's getAnimations() includes them.
+const PAGE_ANIMATIONS = `window.__animations = () => {
+  const out = new Set();
+  const walk = (root) => {
+    for (const a of root.getAnimations()) out.add(a);
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) walk(el.shadowRoot);
+  };
+  walk(document);
+  return [...out];
 };`;
 
 // Creates the card in the page, then clicks each selector of `clicks` (a mouse click: no focus ring in the shot);
@@ -166,19 +180,11 @@ export const cardClip = async (page, width, { banner = false, min = 0 } = {}) =>
 export const PERIOD = 12000;
 
 // Pauses every CSS animation of the page at `frac` of the period (every animation of the card lasts a divisor of
-// it, so a recording stepped this way loops seamlessly at its real speed). The card's shadow trees are walked by hand.
+// it, so a recording stepped this way loops seamlessly at its real speed).
 export const freeze = (page, frac, { offset = 3 } = {}) =>
   page.evaluate(
     ({ f, period, offset }) => {
-      const anims = [];
-      const walk = (root) => {
-        for (const el of root.querySelectorAll("*")) {
-          anims.push(...el.getAnimations());
-          if (el.shadowRoot) walk(el.shadowRoot);
-        }
-      };
-      walk(document);
-      for (const a of anims) {
+      for (const a of window.__animations()) {
         a.pause();
         a.currentTime = offset * period + f * period;
       }
