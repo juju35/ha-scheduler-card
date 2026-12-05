@@ -408,6 +408,19 @@ export const slotsClash = (slots, k, sun) => {
   });
 };
 
+// The slots next to a slot whose times moved follow it (#38): the slot that ended where it started ends where it now
+// starts, the one that started where it ended starts where it now ends — no gap opens, no overlap is refused. `was`
+// is the slot's old { start, stop }, `now` its new one; only the touching neighbours change (times compared as stored,
+// sun-relative ones too). Returns the slots, changed in place.
+export const followNeighbours = (slots, was, now) => {
+  for (const s of slots) {
+    if (s === now) continue;
+    if (was.start && now.start !== was.start && s.stop && s.stop === was.start) s.stop = now.start;
+    else if (was.stop && now.stop && now.stop !== was.stop && s.start === was.stop) s.start = now.stop;
+  }
+  return slots;
+};
+
 // Weekdays for the services: every day → daily; workday / weekend kept when the days are theirs.
 export const weekdaysPayload = (days, original, hass) => {
   const set = [...days].sort((a, b) => a - b);

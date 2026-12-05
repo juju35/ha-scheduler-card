@@ -292,20 +292,27 @@ test("editing a slot: loaded from the websocket, checked for overlaps, saved wit
   assert.equal(e.loading, false);
   eq([e.draft.start, e.draft.stop], ["17:30", "22:30"]);
   assert.ok(el._render().includes('class="modal"'));
-  // 17:30 – 23:00 runs into the 22:30 slot.
+  // A later end: the 22:30 slot that followed starts at 23:00 with it (#38).
   e.draft.stop = "23:00";
-  assert.equal(el._slotsAfterEdit(e).error, "This slot overlaps another one.");
+  const later = el._slotsAfterEdit(e);
+  assert.equal(later.error, undefined);
+  eq([later.slots[3].stop, later.slots[4].start, later.slots[4].stop], ["23:00:00", "23:00:00", "00:00:00"]);
+  // A start before the slot before even starts (08:30): still refused as an overlap.
   e.draft.stop = "22:30";
+  e.draft.start = "08:00";
+  assert.equal(el._slotsAfterEdit(e).error, "This slot overlaps another one.");
   e.draft.start = "18:00";
   const r = el._slotsAfterEdit(e);
   assert.equal(r.error, undefined);
   assert.equal(r.slots.length, 5);
   assert.equal(r.slots[3].start, "18:00:00");
-  // The end was not changed: kept as stored.
+  // The slot before ends where this one now starts: no gap (#38).
+  assert.equal(r.slots[2].stop, "18:00:00");
+  // The end was not changed: kept as stored, the slot after too.
   assert.equal(r.slots[3].stop, "22:30:00");
+  assert.equal(r.slots[4].start, "22:30:00");
   eq(JSON.parse(JSON.stringify(r.slots[3].actions)), [{ service: "climate.set_temperature", entity_id: "climate.living_room", service_data: { temperature: 20 } }]);
-  // The gap left between 17:30 and 18:00 is fine; the other slots stay as they were (their condition kept), without
-  // null fields.
+  // The other slots keep their condition, without null fields.
   assert.ok(r.slots.every((s) => s.conditions?.[0]?.entity_id === "group.family" && s.stop !== null));
   await el._save();
   const [domain, service, data] = h.calls.at(-1);

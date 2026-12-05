@@ -257,7 +257,7 @@ test("splitting and merging slots; a day of a preset turns it into chosen days",
   eq(el._weekdaysOf(el._edit), ["mon", "tue", "wed", "thu", "fri", "sat"]);
 });
 
-test("dragging a slot's edge saves its new time, refused when it overlaps", async () => {
+test("dragging a slot's edge saves its new time, the touching slot follows (#38), refused when it overlaps", async () => {
   const h = hassWith();
   const el = card({}, h);
   el._render();
@@ -268,7 +268,15 @@ test("dragging a slot's edge saves its new time, refused when it overlaps", asyn
   el._view = HEATING;
   const n = h.calls.length;
   await el._moveEdge(HEATING, 3, "b", 23 * 60);
-  assert.equal(h.calls.length, n);
+  const ts = h.calls.at(-1)[2].timeslots;
+  eq([ts[3].stop, ts[4].start], ["23:00:00", "23:00:00"]);
+  await el._moveEdge(HEATING, 3, "a", 17 * 60);
+  eq(h.calls.at(-1)[2].timeslots[2].stop, "17:00:00", "the slot before ends earlier with it");
+  const n2 = h.calls.length;
+  // A start before the slot before even starts: refused.
+  await el._moveEdge(HEATING, 3, "a", 8 * 60);
+  assert.equal(h.calls.length, n2);
+  assert.ok(n2 > n);
   assert.equal(el._notice, "This slot overlaps another one.");
   assert.ok(sc.slotsClash([{ start: "08:00:00", stop: "10:00:00" }, { start: "09:00:00" }], 0, { rise: 360, set: 1200 }));
 });

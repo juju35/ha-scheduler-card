@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 - 2026-12-05
+
+### Features
+- **The touching slots follow**: when a slot's start or end changes — in the slot editor or by dragging its edge on the grid — the slot that ended at its old start now ends at the new start, and the slot that started at its old end now starts at the new end. No gap with no action opens, and a later end is no longer refused as an overlap; a slot that still overlaps another (a start before the slot before even starts) is refused as before (#38).
+
 ## 1.9.0 - 2026-12-03
 
 ### Features
