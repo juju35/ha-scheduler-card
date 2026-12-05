@@ -1346,6 +1346,8 @@ export class SchedulerCard extends HTMLElement {
     if (stopRaw) slot.stop = old?.stop && stopRaw === e.initialRaw?.stop ? old.stop : stopRaw;
     for (const k of ["conditions", "condition_type", "track_conditions"]) if (base[k] !== undefined) slot[k] = base[k];
     slot.actions = actions;
+    // The slots before and after follow the new times (#38).
+    if (old) followNeighbours(slots, old, slot);
     const all = [...slots.filter((_s, k) => k !== e.index), slot].sort((x, y) => slotRange(x, sun)[0] - slotRange(y, sun)[0]);
     if (slotsClash(all, all.indexOf(slot), sun)) return { error: this._t("err_overlap") };
     return { slots: all };
@@ -1856,7 +1858,8 @@ export class SchedulerCard extends HTMLElement {
     await this._moveEdge(g.id, g.i, g.edge, g.to);
   }
 
-  // A slot's start or end moved on the grid: saved with scheduler.edit, refused when it overlaps another slot.
+  // A slot's start or end moved on the grid: the touching slot follows it; saved with scheduler.edit, refused when it
+  // still overlaps another slot.
   async _moveEdge(id, i, edge, min) {
     let item;
     try {
@@ -1869,7 +1872,10 @@ export class SchedulerCard extends HTMLElement {
     const sun = sunTimes(this._hass);
     const slots = (item.timeslots || []).map(cleanSlot);
     if (!slots[i]) return;
-    slots[i] = { ...slots[i], [edge === "a" ? "start" : "stop"]: `${hm(min)}:00` };
+    const was = slots[i];
+    slots[i] = { ...was, [edge === "a" ? "start" : "stop"]: `${hm(min)}:00` };
+    // The touching slot before or after follows the edge moved (#38).
+    followNeighbours(slots, was, slots[i]);
     if (slotsClash(slots, i, sun)) {
       this._notice = this._t("err_overlap");
       this._html = "";
