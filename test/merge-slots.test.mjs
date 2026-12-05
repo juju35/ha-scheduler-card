@@ -1,0 +1,120 @@
+// #40: a slot going on with the same actions as the slot ending as it starts (a slot stops at midnight, so the same
+// value carried over the next day is a second slot) is not a next action, and the value runs until it really changes.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { at, mockHass, NOW } from "../scripts/screenshots/mock.mjs";
+import { load } from "./load.mjs";
+
+const sc = load(["slotSignature", "slotRuns", "occurrences", "runOf", "upcoming", "scheduleModel", "zoned", "STRINGS", "SchedulerCard", "SchedulerMiniCard"]);
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const eq = (a, b, msg) => assert.deepEqual(plain(a), plain(b), msg);
+
+const HEATING = "switch.schedule_living_room_heating";
+const tr = (k, v = {}) => String(sc.STRINGS.en[k]).replace(/\{(\w+)\}/g, (m, x) => (x in v ? v[x] : m));
+const nowIn = (ms = NOW) => sc.zoned(ms, "Europe/Paris");
+const hassWith = (opts = {}) => {
+  const h = mockHass(opts);
+  h.callWS = async () => null;
+  h.formatEntityState = (s) => s.state.charAt(0).toUpperCase() + s.state.slice(1);
+  return h;
+};
+const card = (Cls, ms) => {
+  const el = new Cls();
+  el._nowMs = () => ms;
+  el.setConfig({ type: "custom:x" });
+  el._hass = hassWith({ now: ms });
+  el._update = function () {
+    this._html = this._render();
+  };
+  return el;
+};
+
+// A schedule from [start, stop | null, service, data] slots, on one entity.
+const sched = (slots, weekdays = ["daily"], item = null) => ({
+  weekdays,
+  entities: ["switch.heater"],
+  item,
+  slots: slots.map(([start, stop, service, data = {}], i) => ({ i, start, stop, action: { service, data } })),
+});
+const OFF_NIGHT = sched([
+  [0, 420, "switch.turn_off"],
+  [420, 1320, "switch.turn_on"],
+  [1320, 1440, "switch.turn_off"],
+]);
+
+test("signature: service, entities and data, whatever the order of the data's keys", () => {
+  const m = sched([
+    [0, 60, "climate.set_temperature", { temperature: 17, hvac_mode: "heat" }],
+    [60, 120, "climate.set_temperature", { hvac_mode: "heat", temperature: 17 }],
+    [120, 180, "climate.set_temperature", { temperature: 18, hvac_mode: "heat" }],
+  ]);
+  const [a, b, c] = m.slots.map((s) => sc.slotSignature(m, s));
+  assert.equal(a, b);
+  assert.notEqual(a, c);
+  // From the full schedule: every action's entities count, in any order.
+  const item = {
+    timeslots: [
+      { actions: [{ service: "light.turn_on", entity_id: "light.a", service_data: { b: { y: 1, x: 2 } } }, { service: "light.turn_on", entity_id: "light.b" }] },
+      { actions: [{ service: "light.turn_on", entity_id: "light.b", service_data: {} }, { service: "light.turn_on", entity_id: ["light.a"], service_data: { b: { x: 2, y: 1 } } }] },
+      { actions: [{ service: "light.turn_on", entity_id: "light.c" }] },
+    ],
+  };
+  const full = sched([[0, 60, "light.turn_on"], [60, 120, "light.turn_on"], [120, 180, "light.turn_on"]], ["daily"], item);
+  const [x, y, z] = full.slots.map((s) => sc.slotSignature(full, s));
+  assert.equal(x, y);
+  assert.notEqual(x, z);
+});
+
+test("next actions: the midnight slot keeping the same value is left out, across the days", () => {
+  // Monday 23:00: off since 22:00, the 00:00 off slot changes nothing, the next change is 07:00 tomorrow.
+  const now = { wd: 0, min: 1380 };
+  eq(sc.occurrences(OFF_NIGHT, now, null, 2).map((o) => [o.day, o.slot.start]), [[1, 420], [1, 1320]]);
+  const run = sc.runOf(OFF_NIGHT, now, null, OFF_NIGHT.slots[2]);
+  eq([run.next.day, run.next.slot.start], [1, 420]);
+  // Another value at midnight is still a change.
+  const warm = sched([
+    [0, 420, "switch.turn_on"],
+    [1320, 1440, "switch.turn_off"],
+  ]);
+  eq(sc.occurrences(warm, now, null, 2).map((o) => o.slot.start), [0, 1320]);
+  // Two identical slots with a gap between them, or single actions (a script run twice), are both kept.
+  const gap = sched([[60, 120, "switch.turn_off"], [180, 240, "switch.turn_off"], [300, null, "script.turn_on"], [400, null, "script.turn_on"]]);
+  eq(sc.occurrences(gap, { wd: 0, min: 0 }, null, 1).map((o) => o.slot.start), [60, 180, 300, 400]);
+});
+
+test("run: until the day the schedule does not run, held for good, ended by a single action", () => {
+  const work = { ...OFF_NIGHT, weekdays: ["mon", "tue", "wed", "thu", "fri"] };
+  // Friday 23:00: Saturday is not a day of the schedule, the value stops at midnight.
+  eq(plain(sc.runOf(work, { wd: 4, min: 1380 }, null, work.slots[2])), { end: 1440, next: null });
+  // One slot over the whole day, every day: it never ends.
+  const always = sched([[0, 1440, "switch.turn_off"]]);
+  eq(plain(sc.runOf(always, { wd: 0, min: 600 }, null, always.slots[0])), { end: null, next: null });
+  eq(sc.occurrences(always, { wd: 0, min: 600 }, null), []);
+  // Off until midnight, then the same off as a single action: off until the next change.
+  const point = sched([[1320, 1440, "switch.turn_off"], [0, null, "switch.turn_off"], [420, null, "switch.turn_on"]]);
+  const run = sc.runOf(point, { wd: 0, min: 1380 }, null, point.slots[0]);
+  eq([run.end, run.next.day, run.next.slot.start], [null, 1, 420]);
+});
+
+test("cards: the full card's state line and weekly stats, the mini card's list", () => {
+  // Monday 23:00 in the mock: 17 °C since 22:30; tomorrow 00:00 is 17 °C again, 20 °C at 06:30.
+  const late = at("23:00");
+  const el = card(sc.SchedulerCard, late);
+  el._models();
+  const m = el._all.find((x) => x.id === HEATING);
+  assert.equal(el._stateLine(m, nowIn(late)), "17 °C now · 20 °C Tue at 06:30");
+  eq(el._weekStats(m, nowIn(late)), ["17 °C", "until Tue 06:30"]);
+  // Mid-afternoon the change at 17:30 is the same day, as before.
+  const day = card(sc.SchedulerCard, NOW);
+  day._models();
+  assert.equal(day._stateLine(day._all.find((x) => x.id === HEATING), nowIn()), "20 °C now · 17 °C at 22:30");
+  // The mini card lists 06:30, not the 00:00 slot.
+  const h = hassWith({ now: late });
+  const models = Object.keys(h.states)
+    .filter((id) => id.startsWith("switch.schedule_"))
+    .map((id) => sc.scheduleModel(h, {}, id, tr, "en"));
+  const next = sc.upcoming(models, nowIn(late), h, 10).filter((o) => o.m.id === HEATING);
+  eq(next.map((o) => [o.day, o.slot.start]), [[1, 390], [1, 510], [1, 1050]]);
+  const mini = card(sc.SchedulerMiniCard, late);
+  assert.ok(!/data-key="nx-switch\.schedule_living_room_heating-1440"/.test(mini._render()));
+});

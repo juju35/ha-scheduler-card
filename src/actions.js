@@ -269,18 +269,74 @@ export const toggleTargets = (models, config = {}) =>
 // The tags a new schedule gets from the card: its own, the special values left out.
 export const cardTags = (config = {}) => listOf(config.tags).filter((x) => !SPECIAL_TAGS.includes(x));
 
-// The next starts of a schedule's slots, from `now` ({ wd, min }) over the next `days` days.
-export const occurrences = (m, now, hass, days = 8) => {
+// A value with the keys of its objects sorted at every level: equal data, equal text, whatever the order (#40).
+export const sortedKeys = (v) =>
+  Array.isArray(v) ? v.map(sortedKeys) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
+
+// The entities an action of the full schedule targets, sorted.
+export const actionTargets = (a) => {
+  const t = a?.entity_id ?? a?.target?.entity_id;
+  return (Array.isArray(t) ? t : t ? [t] : []).map(String).sort();
+};
+
+// What a slot does, as one text (#40): every action's service, target entities and data, so that two slots doing
+// the same thing compare equal. From the full schedule when known, else from the entity's attributes.
+export const slotSignature = (m, slot) => {
+  const full = m.item?.timeslots?.[slot.i]?.actions;
+  const list =
+    Array.isArray(full) && full.length
+      ? full.map((a) => ({ service: String(a?.service || ""), entities: actionTargets(a), data: a?.service_data ?? a?.data ?? {} }))
+      : [{ service: String(slot.action?.service || ""), entities: (m.entities || []).map(String).sort(), data: slot.action?.data ?? {} }];
+  return list
+    .map((a) => JSON.stringify(sortedKeys(a)))
+    .sort()
+    .join("\n");
+};
+
+// Every start of a schedule's slots, from yesterday over the next `days` days (`now`: { wd, min, date }), soonest
+// first: `at` and `end` in minutes from today's midnight (`end` null for a single action), and `same` when the slot
+// only goes on with what the slot ending as it starts already does (#40): a slot stops at midnight, so the same
+// value carried over the next day is a second slot that changes nothing.
+export const slotRuns = (m, now, hass, days = 8) => {
   const out = [];
-  for (let d = 0; d < days; d++) {
-    const wd = (now.wd + d) % 7;
+  for (let d = -1; d < days; d++) {
+    const wd = (((now.wd + d) % 7) + 7) % 7;
     if (!runsOn(m.weekdays, wd, hass, d === 0)) continue;
     // Outside the schedule's dates: nothing that day.
     const date = now.date && (m.from || m.to) ? addDays(now.date, d) : null;
     if (date && ((m.from && date < m.from) || (m.to && date > m.to))) continue;
-    for (const s of m.slots) if (d > 0 || s.start > now.min) out.push({ day: d, at: d * DAY + s.start, slot: s, m });
+    for (const s of m.slots) {
+      const end = s.stop === null || s.stop === s.start ? null : d * DAY + (s.stop > s.start ? s.stop : DAY + s.stop);
+      out.push({ day: d, at: d * DAY + s.start, end, slot: s, m, sig: slotSignature(m, s) });
+    }
   }
-  return out.sort((a, b) => a.at - b.at);
+  out.sort((a, b) => a.at - b.at || a.slot.i - b.slot.i);
+  out.forEach((r, k) => {
+    const prev = out[k - 1];
+    r.same = !!prev && prev.end !== null && prev.end === r.at && prev.sig === r.sig;
+  });
+  return out;
+};
+
+// The next starts of a schedule's slots that change something, from `now` ({ wd, min }) over the next `days` days:
+// a slot going on with the same actions as the one before it is left out (#40).
+export const occurrences = (m, now, hass, days = 8) =>
+  slotRuns(m, now, hass, days)
+    .filter((r) => !r.same && r.at > now.min)
+    .map(({ day, at, slot }) => ({ day, at, slot, m }));
+
+// The run of identical slots the running slot `cur` belongs to (#40): `end`, when its value stops (minutes from
+// today's midnight; null when it holds over all the days looked at, or until a later change), and `next`, the change
+// that follows it.
+export const runOf = (m, now, hass, cur, days = 8) => {
+  const runs = slotRuns(m, now, hass, days);
+  let k = runs.findLastIndex((r) => r.slot.i === cur.i && r.at <= now.min && (r.end === null || r.end > now.min));
+  if (k < 0) return { end: cur.stop, next: null };
+  while (runs[k + 1]?.same) k++;
+  const last = runs[k];
+  const after = runs[k + 1];
+  if (!after) return { end: null, next: null };
+  return { end: last.end, next: last.end === null || after.at === last.end ? after : null };
 };
 
 // The next actions of every enabled schedule, soonest first.
