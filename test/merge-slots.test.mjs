@@ -18,22 +18,28 @@ const hassWith = (opts = {}) => {
   h.formatEntityState = (s) => s.state.charAt(0).toUpperCase() + s.state.slice(1);
   return h;
 };
-const card = (Cls, ms) => {
+const itemsOf = (h) => new Map(h._ws.map((x) => [x.entity_id, x]));
+const card = (Cls, ms, items = true) => {
   const el = new Cls();
   el._nowMs = () => ms;
   el.setConfig({ type: "custom:x" });
   el._hass = hassWith({ now: ms });
+  if (items) el._items = itemsOf(el._hass);
   el._update = function () {
     this._html = this._render();
   };
   return el;
 };
 
-// A schedule from [start, stop | null, service, data] slots, on one entity.
-const sched = (slots, weekdays = ["daily"], item = null) => ({
+// A schedule from [start, stop | null, service, data] slots, on one entity, with its full schedule (`item`: true
+// builds it from the slots, null leaves the entity's attributes alone).
+const sched = (slots, weekdays = ["daily"], item = true) => ({
   weekdays,
   entities: ["switch.heater"],
-  item,
+  item:
+    item === true
+      ? { timeslots: slots.map(([, , service, data = {}]) => ({ actions: [{ service, entity_id: "switch.heater", service_data: data }] })) }
+      : item,
   slots: slots.map(([start, stop, service, data = {}], i) => ({ i, start, stop, action: { service, data } })),
 });
 const OFF_NIGHT = sched([
@@ -112,9 +118,52 @@ test("cards: the full card's state line and weekly stats, the mini card's list",
   const h = hassWith({ now: late });
   const models = Object.keys(h.states)
     .filter((id) => id.startsWith("switch.schedule_"))
-    .map((id) => sc.scheduleModel(h, {}, id, tr, "en"));
+    .map((id) => sc.scheduleModel(h, {}, id, tr, "en", itemsOf(h).get(id) || null));
   const next = sc.upcoming(models, nowIn(late), h, 10).filter((o) => o.m.id === HEATING);
   eq(next.map((o) => [o.day, o.slot.start]), [[1, 390], [1, 510], [1, 1050]]);
   const mini = card(sc.SchedulerMiniCard, late);
   assert.ok(!/data-key="nx-switch\.schedule_living_room_heating-1440"/.test(mini._render()));
 });
+
+test("without the full schedule, slots are never merged: the attributes do not tell what a slot does", () => {
+  // light.a off until midnight, then light.b off: the `actions` attribute shows the same light.turn_off twice.
+  const attrs = {
+    weekdays: ["daily"],
+    entities: ["light.a", "light.b"],
+    item: null,
+    slots: [
+      { i: 0, start: 1320, stop: 1440, action: { service: "light.turn_off", data: {} } },
+      { i: 1, start: 0, stop: 120, action: { service: "light.turn_off", data: {} } },
+    ],
+  };
+  const now = { wd: 0, min: 1380 };
+  assert.equal(sc.slotSignature(attrs, attrs.slots[0]), null);
+  eq(sc.occurrences(attrs, now, null, 2).map((o) => [o.day, o.slot.start]), [[1, 0], [1, 1320]]);
+  eq(plain(sc.runOf(attrs, now, null, attrs.slots[0])).end, 1440);
+  // With the full schedule, the two slots act on other entities: still two changes.
+  const off = (e) => ({ actions: [{ service: "light.turn_off", entity_id: e, service_data: {} }] });
+  const full = { ...attrs, item: { timeslots: [off("light.a"), off("light.b")] } };
+  eq(sc.occurrences(full, now, null, 2).map((o) => [o.day, o.slot.start]), [[1, 0], [1, 1320]]);
+  // Same first action, another second one: not the same slot.
+  const two = (t) => ({
+    actions: [
+      { service: "climate.set_hvac_mode", entity_id: "climate.x", service_data: { hvac_mode: "heat" } },
+      { service: "climate.set_temperature", entity_id: "climate.x", service_data: { temperature: t } },
+    ],
+  });
+  const climate = { ...attrs, entities: ["climate.x"], item: { timeslots: [two(17), two(20)] } };
+  eq(sc.occurrences(climate, now, null, 2).map((o) => [o.day, o.slot.start]), [[1, 0], [1, 1320]]);
+  // The same single entity and action, from the attributes alone: kept too, the full schedule decides.
+  const one = sched([[0, 420, "switch.turn_off"], [420, 1320, "switch.turn_on"], [1320, 1440, "switch.turn_off"]], ["daily"], null);
+  eq(sc.occurrences(one, now, null, 2).map((o) => [o.day, o.slot.start]), [[1, 0], [1, 420], [1, 1320]]);
+});
+
+test("cards: until the full schedules come, the midnight slot is listed as it was", () => {
+  const late = at("23:00");
+  const el = card(sc.SchedulerCard, late, false);
+  el._models();
+  assert.equal(el._stateLine(el._all.find((x) => x.id === HEATING), nowIn(late)), "17 °C now · 17 °C Tue at 00:00");
+  const mini = card(sc.SchedulerMiniCard, late, false);
+  assert.ok(/data-key="nx-switch\.schedule_living_room_heating-1440"/.test(mini._render()));
+});
+

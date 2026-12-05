@@ -280,15 +280,14 @@ export const actionTargets = (a) => {
 };
 
 // What a slot does, as one text (#40): every action's service, target entities and data, so that two slots doing
-// the same thing compare equal. From the full schedule when known, else from the entity's attributes.
+// the same thing compare equal. Only from the full schedule: the entity's `actions` attribute holds a slot's first
+// action alone, without its entity, and `entities` gathers those of every slot, so two slots that look alike there
+// may act on other entities or differ in a later action. Without the full schedule: null, never equal to another.
 export const slotSignature = (m, slot) => {
   const full = m.item?.timeslots?.[slot.i]?.actions;
-  const list =
-    Array.isArray(full) && full.length
-      ? full.map((a) => ({ service: String(a?.service || ""), entities: actionTargets(a), data: a?.service_data ?? a?.data ?? {} }))
-      : [{ service: String(slot.action?.service || ""), entities: (m.entities || []).map(String).sort(), data: slot.action?.data ?? {} }];
-  return list
-    .map((a) => JSON.stringify(sortedKeys(a)))
+  if (!Array.isArray(full) || !full.length) return null;
+  return full
+    .map((a) => JSON.stringify(sortedKeys({ service: String(a?.service || ""), entities: actionTargets(a), data: a?.service_data ?? a?.data ?? {} })))
     .sort()
     .join("\n");
 };
@@ -313,7 +312,7 @@ export const slotRuns = (m, now, hass, days = 8) => {
   out.sort((a, b) => a.at - b.at || a.slot.i - b.slot.i);
   out.forEach((r, k) => {
     const prev = out[k - 1];
-    r.same = !!prev && prev.end !== null && prev.end === r.at && prev.sig === r.sig;
+    r.same = !!prev && prev.end !== null && prev.end === r.at && prev.sig !== null && prev.sig === r.sig;
   });
   return out;
 };
