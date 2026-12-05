@@ -296,6 +296,8 @@ export const slotSignature = (m, slot) => {
 // first: `at` and `end` in minutes from today's midnight (`end` null for a single action), and `same` when the slot
 // only goes on with what the slot ending as it starts already does (#40): a slot stops at midnight, so the same
 // value carried over the next day is a second slot that changes nothing.
+// A schedule repeated with `pause` or `single` ends with its last slot (the component completes it then): nothing
+// runs after the next end of that slot, and the list is `final`.
 export const slotRuns = (m, now, hass, days = 8) => {
   const out = [];
   for (let d = -1; d < days; d++) {
@@ -310,11 +312,21 @@ export const slotRuns = (m, now, hass, days = 8) => {
     }
   }
   out.sort((a, b) => a.at - b.at || a.slot.i - b.slot.i);
-  out.forEach((r, k) => {
-    const prev = out[k - 1];
+  let runs = out;
+  const repeat = m.opts?.repeat;
+  if (repeat && repeat !== "repeat" && m.slots.length) {
+    const lastI = Math.max(...m.slots.map((s) => s.i));
+    const k = out.findIndex((r) => r.slot.i === lastI && (r.end ?? r.at) > now.min);
+    if (k >= 0) {
+      runs = out.slice(0, k + 1);
+      runs.final = true;
+    }
+  }
+  runs.forEach((r, k) => {
+    const prev = runs[k - 1];
     r.same = !!prev && prev.end !== null && prev.end === r.at && prev.sig !== null && prev.sig === r.sig;
   });
-  return out;
+  return runs;
 };
 
 // The next starts of a schedule's slots that change something, from `now` ({ wd, min }) over the next `days` days:
@@ -334,7 +346,8 @@ export const runOf = (m, now, hass, cur, days = 8) => {
   while (runs[k + 1]?.same) k++;
   const last = runs[k];
   const after = runs[k + 1];
-  if (!after) return { end: null, next: null };
+  // Nothing after: held over all the days looked at, unless the schedule ends with this run (`pause`, `single`).
+  if (!after) return { end: runs.final ? last.end : null, next: null };
   return { end: last.end, next: last.end === null || after.at === last.end ? after : null };
 };
 

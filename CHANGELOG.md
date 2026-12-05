@@ -3,7 +3,7 @@
 ## 1.10.1 - 2026-12-05
 
 ### Fixes
-- **A slot going on with the same action is no longer a next action** (#40): slots stop at midnight, so a value meant to hold over the night (off staying off, 17 °C staying 17 °C) takes a second slot starting at 00:00. A slot that starts as the one before it ends, with the same actions (service, entities and data, whatever the order), now counts as the same run: the mini card no longer lists it, and the full card says how long the value really lasts, across midnight and the schedule's days — « 17 °C now · 20 °C Tue at 06:30 » instead of « until 00:00 ». Identical slots with a gap between them, and single actions (a script run twice), are still listed.
+- **A slot going on with the same action is no longer a next action** (#40): slots stop at midnight, so a value meant to hold over the night (off staying off, 17 °C staying 17 °C) takes a second slot starting at 00:00. A slot that starts as the one before it ends, with the same actions (service, entities and data, whatever the order), now counts as the same run: the mini card no longer lists it, and the full card says how long the value really lasts, across midnight and the schedule's days — « 17 °C now · 20 °C Tue at 06:30 » instead of « until 00:00 ». Identical slots with a gap between them, and single actions (a script run twice), are still listed. Slots are compared on the full schedule only — until it is read, every slot is listed as before, since the entity's attributes show a slot's first action alone — and a schedule set to pause or stop after its last slot no longer runs on past it.
 
 ## 1.10.0 - 2026-12-05
 

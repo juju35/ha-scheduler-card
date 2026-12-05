@@ -167,3 +167,24 @@ test("cards: until the full schedules come, the midnight slot is listed as it wa
   assert.ok(/data-key="nx-switch\.schedule_living_room_heating-1440"/.test(mini._render()));
 });
 
+test("pause or single: nothing runs after the last slot, the value ends with it", () => {
+  const slots = [
+    [0, 420, "switch.turn_off"],
+    [420, 1320, "switch.turn_on"],
+    [1320, 1440, "switch.turn_off"],
+  ];
+  const now = { wd: 0, min: 1380 };
+  for (const repeat of ["pause", "single"]) {
+    const m = { ...sched(slots), opts: { repeat } };
+    eq(plain(sc.runOf(m, now, null, m.slots[2])), { end: 1440, next: null }, repeat);
+    eq(sc.occurrences(m, now, null), [], repeat);
+    // Earlier in the day: the slots left today, then nothing.
+    eq(sc.occurrences(m, { wd: 0, min: 300 }, null).map((o) => [o.day, o.slot.start]), [[0, 420], [0, 1320]], repeat);
+  }
+  // Repeated: the next day goes on.
+  const m = { ...sched(slots), opts: { repeat: "repeat" } };
+  eq([sc.runOf(m, now, null, m.slots[2]).next.day, sc.runOf(m, now, null, m.slots[2]).next.slot.start], [1, 420]);
+  // A last slot that is a single action ends the schedule when it runs.
+  const point = { ...sched([[60, 120, "switch.turn_on"], [600, null, "script.turn_on"]]), opts: { repeat: "pause" } };
+  eq(sc.occurrences(point, { wd: 0, min: 0 }, null).map((o) => [o.day, o.slot.start]), [[0, 60], [0, 600]]);
+});
