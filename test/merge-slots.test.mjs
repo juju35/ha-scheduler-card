@@ -188,3 +188,25 @@ test("pause or single: nothing runs after the last slot, the value ends with it"
   const point = { ...sched([[60, 120, "switch.turn_on"], [600, null, "script.turn_on"]]), opts: { repeat: "pause" } };
   eq(sc.occurrences(point, { wd: 0, min: 0 }, null).map((o) => [o.day, o.slot.start]), [[0, 60], [0, 600]]);
 });
+
+test("runs and signatures are worked out once per model and moment", () => {
+  const m = sched([[0, 420, "switch.turn_off"], [420, 1320, "switch.turn_on"], [1320, 1440, "switch.turn_off"]]);
+  const now = { wd: 0, min: 1380 };
+  const runs = sc.slotRuns(m, now, null);
+  assert.equal(sc.slotRuns(m, { ...now }, null), runs);
+  assert.notEqual(sc.slotRuns(m, { wd: 0, min: 1381 }, null), runs);
+  assert.notEqual(sc.slotRuns(m, now, {}), runs);
+  // One signature per slot, not one per day: the full schedule's actions are read once.
+  let reads = 0;
+  const actions = m.item.timeslots[0].actions;
+  const item = { timeslots: [{ get actions() { reads++; return actions; } }, ...m.item.timeslots.slice(1)] };
+  const counted = { ...m, item };
+  sc.slotRuns(counted, now, null);
+  sc.slotRuns(counted, { wd: 1, min: 0 }, null);
+  assert.equal(reads, 1);
+  // Another full schedule (read again from the component): worked out again.
+  const next = { timeslots: m.item.timeslots.map((ts) => ({ actions: ts.actions.map((a) => ({ ...a, service: "switch.toggle" })) })) };
+  counted.item = next;
+  assert.notEqual(sc.slotRuns(counted, now, null), sc.slotRuns({ ...m }, now, null));
+  assert.equal(sc.slotSignature(counted, counted.slots[0]), sc.slotSignature({ ...m, item: next }, m.slots[0]));
+});

@@ -283,13 +283,22 @@ export const actionTargets = (a) => {
 // the same thing compare equal. Only from the full schedule: the entity's `actions` attribute holds a slot's first
 // action alone, without its entity, and `entities` gathers those of every slot, so two slots that look alike there
 // may act on other entities or differ in a later action. Without the full schedule: null, never equal to another.
+// Worked out once per slot of a model.
+const SIGNATURES = new WeakMap();
 export const slotSignature = (m, slot) => {
+  let memo = SIGNATURES.get(m);
+  if (!memo || memo.item !== m.item) SIGNATURES.set(m, (memo = { item: m.item, sigs: new Map() }));
+  if (memo.sigs.has(slot.i)) return memo.sigs.get(slot.i);
   const full = m.item?.timeslots?.[slot.i]?.actions;
-  if (!Array.isArray(full) || !full.length) return null;
-  return full
-    .map((a) => JSON.stringify(sortedKeys({ service: String(a?.service || ""), entities: actionTargets(a), data: a?.service_data ?? a?.data ?? {} })))
-    .sort()
-    .join("\n");
+  const sig =
+    Array.isArray(full) && full.length
+      ? full
+          .map((a) => JSON.stringify(sortedKeys({ service: String(a?.service || ""), entities: actionTargets(a), data: a?.service_data ?? a?.data ?? {} })))
+          .sort()
+          .join("\n")
+      : null;
+  memo.sigs.set(slot.i, sig);
+  return sig;
 };
 
 // Every start of a schedule's slots, from yesterday over the next `days` days (`now`: { wd, min, date }), soonest
@@ -297,8 +306,12 @@ export const slotSignature = (m, slot) => {
 // only goes on with what the slot ending as it starts already does (#40): a slot stops at midnight, so the same
 // value carried over the next day is a second slot that changes nothing.
 // A schedule repeated with `pause` or `single` ends with its last slot (the component completes it then): nothing
-// runs after the next end of that slot, and the list is `final`.
+// runs after the next end of that slot, and the list is `final`. Kept per model for the same moment and days.
+const RUNS = new WeakMap();
 export const slotRuns = (m, now, hass, days = 8) => {
+  const key = `${now.wd}|${now.min}|${now.date ?? ""}|${days}`;
+  const memo = RUNS.get(m);
+  if (memo && memo.key === key && memo.hass === hass && memo.item === m.item && memo.opts === m.opts) return memo.runs;
   const out = [];
   for (let d = -1; d < days; d++) {
     const wd = (((now.wd + d) % 7) + 7) % 7;
@@ -326,6 +339,7 @@ export const slotRuns = (m, now, hass, days = 8) => {
     const prev = runs[k - 1];
     r.same = !!prev && prev.end !== null && prev.end === r.at && prev.sig !== null && prev.sig === r.sig;
   });
+  RUNS.set(m, { key, hass, item: m.item, opts: m.opts, runs });
   return runs;
 };
 
