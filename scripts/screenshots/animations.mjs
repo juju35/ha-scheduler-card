@@ -39,14 +39,7 @@ const encode = (dir, out, width) => {
 const step = (page, t, sinceView) =>
   page.evaluate(
     ({ t, sinceView, period }) => {
-      const walk = (root, out) => {
-        for (const el of root.querySelectorAll("*")) {
-          out.push(...el.getAnimations());
-          if (el.shadowRoot) walk(el.shadowRoot, out);
-        }
-        return out;
-      };
-      for (const a of walk(document, [])) {
+      for (const a of window.__animations()) {
         a.pause();
         a.currentTime = a.animationName === "sc-in" ? Math.max(0, sinceView) : 3 * period + (t % period);
       }

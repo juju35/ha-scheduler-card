@@ -5,7 +5,7 @@ import { ICONS } from "./core.js";
 import { cap, domainOf, esc, fmtLang, lang, num, plural, svgIcon, t, textWidth } from "./helpers.js";
 import { DAY, WEEKDAYS, hm, parseTime, sunTimes, tzOf, zoned } from "./time.js";
 import { WORKDAY_ENTITY, discover, runsOn } from "./schedules.js";
-import { ACCENT, DOMAIN_ICONS, MATCH_TYPES, OFF_COLOR, OTHER_VALUE, actionInfo, actionKey, cardTags, cleanSlot, condState, conditionPickable, conditionValues, conditionsPayload, customActions, daySegments, domainActions, fmtNum, joinTime, matchVars, occurrences, optionsOf, pickSchedules, pickable, remapActions, scheduleEntities, scheduleModel, slotRange, slotsClash, splitTime, toggleTargets, upcoming, varDefaults, varsData, weekTotals, weekdaysPayload, withConditions } from "./actions.js";
+import { ACCENT, DOMAIN_ICONS, MATCH_TYPES, OFF_COLOR, OTHER_VALUE, actionInfo, actionKey, cardTags, cleanSlot, condState, conditionPickable, conditionValues, conditionsPayload, customActions, daySegments, domainActions, fmtNum, joinTime, matchVars, occurrences, optionsOf, pickSchedules, pickable, remapActions, runOf, scheduleEntities, scheduleModel, slotRange, slotsClash, splitTime, toggleTargets, upcoming, varDefaults, varsData, weekTotals, weekdaysPayload, withConditions } from "./actions.js";
 import { inDialog, morph, watchOutside } from "./shadow-dom-patching.js";
 import { sceneHtml } from "./illustration.js";
 import { STYLE } from "./styles.js";
@@ -301,6 +301,12 @@ export class SchedulerCard extends HTMLElement {
     return `${this._weekday((now.wd + occ.day) % 7)} ${time}`;
   }
 
+  // The end of a run (minutes from today's midnight): its time today (midnight tonight included), its weekday and
+  // time on another day.
+  _until(end, now) {
+    return this._when({ day: end <= DAY ? 0 : Math.floor(end / DAY), slot: { start: end % DAY } }, now);
+  }
+
   // A built-in word (« On ») is lowered inside a sentence (« Off · on at 18:00 »), except in German.
   _inSentence(info) {
     if (!info.verb || lang(this._hass, this._config) === "de") return info.label;
@@ -337,9 +343,10 @@ export class SchedulerCard extends HTMLElement {
     if (cur) {
       const info = m.infos.get(cur.i);
       const parts = [this._t("value_now", { value: info.label })];
-      if (next && cur.stop !== null && next.day === 0 && next.slot.start === cur.stop % DAY) parts.push(this._actionAt(m.infos.get(next.slot.i), next, now));
-      else if (cur.stop !== null) parts.push(this._t("until", { time: this._time(cur.stop) }));
-      else if (next) parts.push(this._actionAt(m.infos.get(next.slot.i), next, now));
+      // The slots going on with the same actions are one run (#40): its end, or the change right after it.
+      const run = runOf(m, now, this._hass, cur);
+      if (run.next) parts.push(this._actionAt(m.infos.get(run.next.slot.i), run.next, now));
+      else if (run.end !== null) parts.push(this._t("until", { time: this._until(run.end, now) }));
       return parts.join(" · ");
     }
     if (!next) return this._t("no_upcoming");
@@ -607,7 +614,9 @@ export class SchedulerCard extends HTMLElement {
     const next = m.enabled ? occurrences(m, now, this._hass)[0] : null;
     if (cur) {
       const parts = [m.infos.get(cur.i).label];
-      if (cur.stop !== null) parts.push(this._t("until", { time: this._time(cur.stop) }));
+      const run = runOf(m, now, this._hass, cur);
+      const end = run.next ? run.next.at : run.end;
+      if (end !== null) parts.push(this._t("until", { time: this._until(end, now) }));
       return parts;
     }
     if (next) return [this._actionAt(m.infos.get(next.slot.i), next, now).replace(/^./, (c) => c.toLocaleUpperCase(this._loc()))];
