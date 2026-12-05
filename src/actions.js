@@ -412,11 +412,14 @@ export const slotsClash = (slots, k, sun) => {
 // starts, the one that started where it ended starts where it now ends — no gap opens, no overlap is refused. `was`
 // is the slot's old { start, stop }, `now` its new one; only the touching neighbours change (times compared as stored,
 // sun-relative ones too). Returns the slots, changed in place.
+// Midnight is the day's edge, not a shared time: the slot ending at midnight and the one starting at it are not neighbours
+// (moving one would make the other run over midnight).
+const atMidnight = (t) => /^0?0:00(:00)?$/.test(String(t ?? "").trim());
 export const followNeighbours = (slots, was, now) => {
   for (const s of slots) {
     if (s === now) continue;
-    if (was.start && now.start !== was.start && s.stop && s.stop === was.start) s.stop = now.start;
-    else if (was.stop && now.stop && now.stop !== was.stop && s.start === was.stop) s.start = now.stop;
+    if (was.start && !atMidnight(was.start) && now.start !== was.start && s.stop && s.stop === was.start) s.stop = now.start;
+    else if (was.stop && !atMidnight(was.stop) && now.stop && now.stop !== was.stop && s.start === was.stop) s.start = now.stop;
   }
   return slots;
 };

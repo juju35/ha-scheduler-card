@@ -257,6 +257,23 @@ test("splitting and merging slots; a day of a preset turns it into chosen days",
   eq(el._weekdaysOf(el._edit), ["mon", "tue", "wed", "thu", "fri", "sat"]);
 });
 
+test("the slots around midnight do not follow each other (#38): no slot is carried over midnight", () => {
+  const nb = load(["followNeighbours"]).followNeighbours;
+  const day = () => [{ start: "00:00:00", stop: "06:30:00" }, { start: "06:30:00", stop: "22:30:00" }, { start: "22:30:00", stop: "00:00:00" }];
+  let s = day();
+  const last = { ...s[2], stop: "23:30:00" };
+  nb(s, s[2], last);
+  eq(s[0].start, "00:00:00", "the first slot still starts at midnight");
+  s = day();
+  const first = { ...s[0], start: "00:30:00" };
+  nb(s, s[0], first);
+  eq(s[2].stop, "00:00:00", "the last slot still ends at midnight");
+  // Elsewhere the neighbour follows.
+  s = day();
+  nb(s, s[1], { ...s[1], stop: "21:00:00" });
+  eq(s[2].start, "21:00:00");
+});
+
 test("dragging a slot's edge saves its new time, the touching slot follows (#38), refused when it overlaps", async () => {
   const h = hassWith();
   const el = card({}, h);
