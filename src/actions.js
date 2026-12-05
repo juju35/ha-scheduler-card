@@ -289,7 +289,9 @@ export const slotSignature = (m, slot) => {
   let memo = SIGNATURES.get(m);
   if (!memo || memo.item !== m.item) SIGNATURES.set(m, (memo = { item: m.item, sigs: new Map() }));
   if (memo.sigs.has(slot.i)) return memo.sigs.get(slot.i);
-  const full = m.item?.timeslots?.[slot.i]?.actions;
+  // A full schedule not yet updated after an edit (other slot count) does not match the slots read from the entity.
+  const slots = m.item?.timeslots;
+  const full = Array.isArray(slots) && slots.length === m.slots.length ? slots[slot.i]?.actions : null;
   const sig =
     Array.isArray(full) && full.length
       ? full
@@ -305,8 +307,8 @@ export const slotSignature = (m, slot) => {
 // first: `at` and `end` in minutes from today's midnight (`end` null for a single action), and `same` when the slot
 // only goes on with what the slot ending as it starts already does (#40): a slot stops at midnight, so the same
 // value carried over the next day is a second slot that changes nothing.
-// A schedule repeated with `pause` or `single` ends with its last slot (the component completes it then): nothing
-// runs after the next end of that slot, and the list is `final`. Kept per model for the same moment and days.
+// A schedule repeated with `pause` or `single` ends with its last slot once its end date, if any, is reached (the
+// component completes it then): nothing runs after that end of the last slot, and the list is `final`. Kept per model for the same moment and days.
 const RUNS = new WeakMap();
 export const slotRuns = (m, now, hass, days = 8) => {
   const key = `${now.wd}|${now.min}|${now.date ?? ""}|${days}`;
@@ -329,7 +331,9 @@ export const slotRuns = (m, now, hass, days = 8) => {
   const repeat = m.opts?.repeat;
   if (repeat && repeat !== "repeat" && m.slots.length) {
     const lastI = Math.max(...m.slots.map((s) => s.i));
-    const k = out.findIndex((r) => r.slot.i === lastI && (r.end ?? r.at) > now.min);
+    // With an end date still ahead, the schedule goes on every day up to it (the date filter above bounds the list).
+    const ends = (r) => !m.to || !now.date || addDays(now.date, r.day) >= m.to;
+    const k = out.findIndex((r) => r.slot.i === lastI && (r.end ?? r.at) > now.min && ends(r));
     if (k >= 0) {
       runs = out.slice(0, k + 1);
       runs.final = true;

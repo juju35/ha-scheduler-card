@@ -187,6 +187,20 @@ test("pause or single: nothing runs after the last slot, the value ends with it"
   // A last slot that is a single action ends the schedule when it runs.
   const point = { ...sched([[60, 120, "switch.turn_on"], [600, null, "script.turn_on"]]), opts: { repeat: "pause" } };
   eq(sc.occurrences(point, { wd: 0, min: 0 }, null).map((o) => [o.day, o.slot.start]), [[0, 60], [0, 600]]);
+  // With an end date ahead, it goes on every day up to that date, then ends with the last slot of that day.
+  const dated = { ...sched(slots), opts: { repeat: "pause" }, to: "2026-12-10" };
+  const mon = { wd: 0, min: 1380, date: "2026-12-07" };
+  eq([sc.runOf(dated, mon, null, dated.slots[2]).next.day, sc.runOf(dated, mon, null, dated.slots[2]).next.slot.start], [1, 420]);
+  const lastRun = sc.slotRuns(dated, mon, null).at(-1);
+  eq([lastRun.day, lastRun.slot.start, sc.slotRuns(dated, mon, null).final], [3, 1320, true]);
+  // On the end date itself: ends with today's last slot.
+  eq(plain(sc.runOf(dated, { wd: 3, min: 1380, date: "2026-12-10" }, null, dated.slots[2])), { end: 1440, next: null });
+});
+
+test("a full schedule not matching the entity's slots (just edited) is not used", () => {
+  const m = sched([[1320, 1440, "switch.turn_off"], [0, 120, "switch.turn_off"], [120, 600, "switch.turn_on"]]);
+  m.item = { timeslots: m.item.timeslots.slice(0, 2) };
+  assert.equal(m.slots.map((s) => sc.slotSignature(m, s)).every((x) => x === null), true);
 });
 
 test("runs and signatures are worked out once per model and moment", () => {
