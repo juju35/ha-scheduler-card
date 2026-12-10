@@ -595,6 +595,30 @@ test("visual editor: data and schema set again only when they change", () => {
   assert.equal(form.data.time_step, 5);
 });
 
+test("visual editor: schema and labels set again once the language's translations are in (#43)", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...sc.STRINGS.fr };
+  for (const k of Object.keys(fr)) sc.STRINGS.fr[k] = sc.STRINGS.en[k];
+  try {
+    const ed = new sc.SchedulerCardEditor();
+    const config = { type: "custom:scheduler-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = hassWith();
+    const form = ed._form;
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "language" }), sc.STRINGS.en.language);
+    Object.assign(sc.STRINGS.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.lang_auto)));
+    assert.equal(form.computeLabel({ name: "language" }), fr.language);
+  } finally {
+    Object.assign(sc.STRINGS.fr, fr);
+  }
+});
+
 test("visual editors: defaults left out of the YAML, the mini editor with the full card's options", () => {
   const ed = new sc.SchedulerMiniCardEditor();
   ed.setConfig({ type: "custom:scheduler-mini-card" });
