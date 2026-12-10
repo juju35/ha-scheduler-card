@@ -153,7 +153,8 @@ export class SchedulerCard extends HTMLElement {
     // A new width (or the web font loaded): the status pill is fitted again, in the next frame.
     if (typeof ResizeObserver === "function") {
       this._resize ??= new ResizeObserver((entries) => {
-        const w = Math.round(entries.at(-1).contentRect.width);
+        // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+        const w = entries.at(-1).contentRect.width;
         if (w === this._fitWidth) return;
         this._fitWidth = w;
         cancelAnimationFrame(this._fitFrame);
@@ -470,7 +471,7 @@ export class SchedulerCard extends HTMLElement {
       const banner = t.closest(".banner");
       const box = banner?.getBoundingClientRect();
       const floor = banner?.querySelector(".strip")?.getBoundingClientRect().top ?? box?.bottom;
-      if ((box && (r.bottom > floor + 0.5 || r.top < box.top - 0.5)) || natural > r.width + 0.5) t.classList.add("pill-dot");
+      if ((box && (r.bottom > floor + 0.5 || r.top < box.top - 0.5)) || natural > r.width + 0.05) t.classList.add("pill-dot");
     }
   }
 

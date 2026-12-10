@@ -1,9 +1,15 @@
 # Changelog
 
-## 1.10.2 - 2026-12-10
+## 1.10.3 - 2026-12-10
 
 ### Fixes
 - **The cards no longer stay in English on the first opening of the app** (#43): only English ships in the bundle, every other language is fetched when a card first needs it, and the cards are redrawn once it is in. That redraw only reached the cards attached to the page, while Home Assistant builds a view's cards and gives them their state before attaching them (one by one in the masonry view, and a cached view keeps them detached): a card drawn in English meanwhile kept English until the page was reloaded, whatever its `language` option. Every card and visual editor configured so far is now redrawn, attached or not; the visual editor sets its labels and lists again once the translations are in; the language picked in Home Assistant's profile is fetched at start-up even when the page does not show it yet; and a language file that fails to load (a cold start, a network hiccup) is fetched again a few times, with a growing delay, instead of leaving English for good.
+
+## 1.10.2 - 2026-12-10
+
+### Fixes
+- Status pill: placed again whenever the card's width changes, even by a fraction of a pixel. The width was rounded, so a card crossing a CSS breakpoint by a quarter of a pixel kept the old placement, the title cut beside the label.
+- Status pill: a label cut by less than a pixel under the statistics is now seen — the pill's whole width may pass the line's by 0.05 px at most, not half a pixel, before it keeps its dot alone.
 
 ## 1.10.1 - 2026-12-05
 
