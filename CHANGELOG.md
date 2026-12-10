@@ -4,6 +4,7 @@
 
 ### Fixes
 - **The cards no longer stay in English on the first opening of the app** (#43): only English ships in the bundle, every other language is fetched when a card first needs it, and the cards are redrawn once it is in. That redraw only reached the cards attached to the page, while Home Assistant builds a view's cards and gives them their state before attaching them (one by one in the masonry view, and a cached view keeps them detached): a card drawn in English meanwhile kept English until the page was reloaded, whatever its `language` option. Every card and visual editor configured so far is now redrawn, attached or not; the visual editor sets its labels and lists again once the translations are in; the language picked in Home Assistant's profile is fetched at start-up even when the page does not show it yet; and a language file that fails to load (a cold start, a network hiccup) is fetched again a few times, with a growing delay, instead of leaving English for good.
+- **Outlined buttons, per the ha-* charter**: no tinted button face any more — every button is an outline on a see-through face, rounded; the main action of a block (New schedule, Add slot, Save) takes an accent outline and icon, Delete the same in red, the others (Cancel, Options, Change…) stay neutral. Hover tints the face lightly. The schedule tiles take the 10 px radius of the other ha-* cards.
 
 ## 1.10.2 - 2026-12-10
 
