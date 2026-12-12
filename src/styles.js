@@ -133,7 +133,7 @@ export const STYLE = `
 
   /* ── Today's timeline: one tile per schedule ── */
   .rows { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; }
-  .row { box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px 8px; border-radius: 12px;
+  .row { box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px 8px; border-radius: 10px;
          background: var(--secondary-background-color, #f1f1f1); transition: background .2s; }
   .row:hover { background: color-mix(in srgb, var(--c) 8%, var(--secondary-background-color, #f1f1f1)); }
   .row .line { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -166,14 +166,17 @@ export const STYLE = `
   .bar .p { position: absolute; top: 0; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--b); }
   .bar .now, .track .now { position: absolute; top: -3px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--primary-text-color, #212121); }
   .foot { display: flex; justify-content: flex-end; margin-top: 2px; }
-  /* Tinted, never filled. */
-  .btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px;
-         font-size: 13px; font-weight: 500; line-height: 16px; color: color-mix(in srgb, var(--c, var(--sc-accent)) 70%, var(--primary-text-color, #212121));
-         background: color-mix(in srgb, var(--c, var(--sc-accent)) 14%, transparent); }
-  .btn:hover { background: color-mix(in srgb, var(--c, var(--sc-accent)) 22%, transparent); }
-  .btn.plain { background: none; color: var(--secondary-text-color); }
-  .btn.plain:hover { background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent); }
-  .btn.small { padding: 4px 10px; font-size: 12px; }
+  /* No filled button (ha-* charter): an outline on a see-through face; the main action of a block (.primary) and
+     Delete (.danger) take an accent outline, their icon in the accent. The padding is 1 px less than before the
+     outline, so the buttons keep their size. */
+  .btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 18px;
+         font-size: 13px; font-weight: 500; line-height: 16px; --bc: var(--sc-accent); background: transparent;
+         border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); }
+  .btn:hover { background: color-mix(in srgb, var(--bc) 8%, transparent); border-color: color-mix(in srgb, var(--bc) 40%, transparent); }
+  .btn.danger { --bc: var(--sc-danger); }
+  .btn.primary, .btn.danger { border-color: color-mix(in srgb, var(--bc) 60%, transparent); color: color-mix(in srgb, var(--bc) 40%, var(--primary-text-color, #212121)); }
+  .btn.primary .icon, .btn.danger .icon { color: var(--bc); }
+  .btn.small { padding: 3px 9px; }
   .btn .icon { width: 16px; height: 16px; }
   .btn[disabled] { opacity: .5; pointer-events: none; }
   .empty { padding: 14px 16px; font-size: 13px; color: var(--secondary-text-color); }

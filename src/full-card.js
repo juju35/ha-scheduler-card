@@ -589,7 +589,7 @@ export class SchedulerCard extends HTMLElement {
     const add =
       this._config.editable === false
         ? ""
-        : `<div class="foot"><button class="btn" data-action="new">${svgIcon(ICONS.plus)}${esc(this._t("new_schedule"))}</button></div>`;
+        : `<div class="foot"><button class="btn primary" data-action="new">${svgIcon(ICONS.plus)}${esc(this._t("new_schedule"))}</button></div>`;
     const notice = this._notice ? `<div class="err">${esc(this._notice)}</div>` : "";
     return `<div class="view" data-key="timeline">${chips}${notice}<div class="rows">${rows}${add}</div></div>`;
   }
@@ -702,7 +702,7 @@ export class SchedulerCard extends HTMLElement {
       )
       .join("");
     const add = editable
-      ? `<button class="btn small plain" data-action="opts">${esc(this._t("schedule_options"))}</button><button class="btn small" data-action="add-slot">${svgIcon(ICONS.plus)}${esc(this._t("add_slot"))}</button>`
+      ? `<button class="btn small plain" data-action="opts">${esc(this._t("schedule_options"))}</button><button class="btn small primary" data-action="add-slot">${svgIcon(ICONS.plus)}${esc(this._t("add_slot"))}</button>`
       : "";
     return `<div class="view" data-key="week-${esc(m.id)}">${chips}
       <div class="week" style="--dl:${dl}px">
@@ -873,7 +873,7 @@ export class SchedulerCard extends HTMLElement {
     return `${e.error ? `<div class="err">${esc(e.error)}</div>` : ""}
       <div class="mfoot">${left}<span class="grow"></span>
         <button class="btn plain small" data-action="close">${esc(this._t("cancel"))}</button>
-        <button class="btn small" data-action="save"${e.saving ? " disabled" : ""}>${esc(this._t("save"))}</button>
+        <button class="btn small primary" data-action="save"${e.saving ? " disabled" : ""}>${esc(this._t("save"))}</button>
       </div>`;
   }
 
@@ -950,7 +950,7 @@ export class SchedulerCard extends HTMLElement {
     const del =
       e.index === null
         ? ""
-        : `<button class="btn small danger" data-action="delete" style="--c:var(--sc-danger)">${esc(e.confirm ? this._t("confirm_delete") : this._t(single ? "delete_schedule" : "delete_slot"))}</button>`;
+        : `<button class="btn small danger" data-action="delete">${esc(e.confirm ? this._t("confirm_delete") : this._t(single ? "delete_schedule" : "delete_slot"))}</button>`;
     const sm = this._canSplitMerge(e);
     const tools = `${sm.split ? `<button class="btn small plain" data-action="split">${esc(this._t("split"))}</button>` : ""}${sm.merge ? `<button class="btn small plain" data-action="merge">${esc(this._t("merge_next"))}</button>` : ""}`;
     const action = d.per
