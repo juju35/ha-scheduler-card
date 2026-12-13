@@ -183,19 +183,22 @@ export const segmentsOf = (slots, infos) => {
   return { spans, points };
 };
 
-// The value drawn as the grid's background: when the slots cover the whole day, the value held the longest.
+// The value drawn as the grid's background: when the slots cover the whole day, the value held the longest, an
+// off value first when there is one (#46): "on" stands out of "off" even when it is held most of the day.
 export const defaultValue = (slots, infos) => {
   if (slots.length < 2 || slots.some((s) => s.stop === null)) return null;
   const covered = new Array(DAY).fill(false);
   const total = new Map();
+  const off = new Set();
   for (const s of slots) {
     const len = s.stop > s.start ? s.stop - s.start : DAY - s.start + s.stop;
     for (let m = 0; m < len; m++) covered[(s.start + m) % DAY] = true;
-    const key = infos.get(s.i)?.key;
-    total.set(key, (total.get(key) || 0) + len);
+    const info = infos.get(s.i);
+    total.set(info?.key, (total.get(info?.key) || 0) + len);
+    if (info?.off) off.add(info.key);
   }
   if (covered.some((c) => !c)) return null;
-  return [...total.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  return [...total.entries()].sort((a, b) => off.has(b[0]) - off.has(a[0]) || b[1] - a[1])[0][0];
 };
 
 // The card's view of a schedule entity (`item`: its full schedule from the `scheduler` websocket command, for its

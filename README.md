@@ -392,7 +392,7 @@ The switch of a tile calls `switch.turn_on` / `switch.turn_off` on the schedule 
 
 ### Today's timeline
 
-A slot with an end is drawn from its start to its end; a one-off action that turns something on (lights on, blinds open) is drawn until the next action that turns it off; other one-off actions are dots. When the slots of a schedule cover the whole day (a thermostat scheme), the value held the longest is its background: only what stands out of it is drawn, on the bars, the header strip and the weekly grid.
+A slot with an end is drawn from its start to its end; a one-off action that turns something on (lights on, blinds open) is drawn until the next action that turns it off; other one-off actions are dots. When the slots of a schedule cover the whole day (a thermostat scheme), the value held the longest is its background — an off value first when there is one, so a slot that turns something on always stands out: only what stands out of it is drawn, on the bars, the header strip and the weekly grid.
 
 The state line tells what runs now and what comes next: the value of the running slot and the next one (« 20 °C now · 17 °C at 22:30 »), or the current state of the entity and the next action (« Off · on at 18:00 »), « Done today · next 02:00 » once today's slots are over, « Disabled ». Temperatures, brightness, positions, presets, options and the usual on/off, open/close, lock, run… are put into words in your language; other services use their name.
 

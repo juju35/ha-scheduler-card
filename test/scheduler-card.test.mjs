@@ -10,6 +10,7 @@ const sc = load([
   "actionInfo",
   "segmentsOf",
   "defaultValue",
+  "OFF_COLOR",
   "scheduleModel",
   "pickSchedules",
   "upcoming",
@@ -172,6 +173,61 @@ test("the value of a schedule covering the whole day the longest is its backgrou
   // Gaps in the day: no background.
   assert.equal(model(GARDEN).def, null);
   assert.equal(model(BLINDS).def, null);
+});
+
+// #46: a schedule covering the whole day with one long "on" slot between two "off" ones (a weekend heating plan)
+// drew its "on" as the faint background and its "off" slots as bold grey blocks. An off value, when there is one,
+// is the background; "on" stands out of it as on any other schedule.
+test("a whole day held mostly on: the off value is the background, the on slot stands out (#46)", () => {
+  const h = hassWith();
+  const id = "switch.schedule_weekend_heating";
+  h.states[id] = {
+    entity_id: id,
+    state: "on",
+    attributes: {
+      friendly_name: "Weekend heating",
+      weekdays: ["sat", "sun"],
+      entities: ["switch.heater"],
+      timeslots: ["00:00:00 - 07:00:00", "07:00:00 - 23:00:00", "23:00:00 - 00:00:00"],
+      actions: [{ service: "switch.turn_off" }, { service: "switch.turn_on" }, { service: "switch.turn_off" }],
+      next_trigger: null,
+      current_slot: 1,
+    },
+  };
+  const m = model(id, h);
+  const on = [...m.infos.values()].find((i) => !i.off);
+  const off = [...m.infos.values()].find((i) => i.off);
+  assert.equal(m.def, off.key);
+  assert.equal(m.colors.get(off.key), sc.OFF_COLOR);
+  assert.notEqual(m.colors.get(on.key), sc.OFF_COLOR);
+  // The week's total counts the on slot, as on a schedule with gaps.
+  eq([...sc.weekTotals(m, h, m.def).entries()], [[on.key, 2 * 16 * 60]]);
+  // Drawn: the on slot alone, in its colour, over a grey track.
+  const el = card(sc.SchedulerCard, {}, h);
+  const week = el._week(m, { wd: 5, min: 600 });
+  const blocks = [...week.matchAll(/class="blk" style="left:([\d.]+)%;width:([\d.]+)%;--b:([^"]+)"/g)].map((x) => [x[1], x[2], x[3]]);
+  eq(blocks, [
+    ["29.17", "66.67", m.colors.get(on.key)],
+    ["29.17", "66.67", m.colors.get(on.key)],
+  ]);
+  assert.ok(week.includes(`--d:${sc.OFF_COLOR}`));
+  const today = el._todayBits(m, { wd: 5, min: 600 });
+  assert.equal((today.match(/class="s"/g) || []).length, 1);
+  assert.ok(today.includes(`--b:${m.colors.get(on.key)}`));
+  // A schedule held mostly off is unchanged: off still the background.
+  const short = sc.defaultValue(
+    [
+      { i: 0, start: 0, stop: 420 },
+      { i: 1, start: 420, stop: 540 },
+      { i: 2, start: 540, stop: 1440 },
+    ],
+    new Map([
+      [0, off],
+      [1, on],
+      [2, off],
+    ]),
+  );
+  assert.equal(short, off.key);
 });
 
 test("discovery: the scheduler platform's registry entries, else the switch.schedule_* entities", () => {
