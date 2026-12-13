@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.4 - 2026-12-13
+
+### Fixes
+- **A schedule held "on" most of the day is no longer drawn reversed** (#46): when the slots of a schedule cover the whole day, the value held the longest became the background, so a weekend plan with one long "on" slot between two "off" ones showed "on" as the faint track and "off" as bold grey blocks — on the weekly grid, the today bars and the banner. An off value is now the background whenever there is one, and "on" stands out of it as on every other schedule; the weekly total counts it too.
+
 ## 1.10.3 - 2026-12-10
 
 ### Fixes
