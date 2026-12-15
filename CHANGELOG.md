@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.5 - 2026-12-15
+
+### Fixes
+- Remove a leading Scheduler word from automatic names. Keep explicit overrides, IDs and single-word names.
+
 ## 1.10.4 - 2026-12-13
 
 ### Fixes

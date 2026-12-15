@@ -781,3 +781,23 @@ test("full schedules without the update subscription: read again only when a sch
     delete sc.globalThis.setTimeout;
   }
 });
+
+test("#48: strip only the leading Scheduler word from automatic display names", () => {
+  const hass = hassWith();
+  const attrs = hass.states[HEATING].attributes;
+  for (const [name, expected] of [
+    ["Scheduler Chauffe-eau", "Chauffe-eau"],
+    ["sChEdULer   Volets salon", "Volets salon"],
+    ["Mon Scheduler", "Mon Scheduler"],
+    ["Scheduler", "Scheduler"],
+    ["SchedulerPro", "SchedulerPro"],
+    ["", HEATING],
+  ]) {
+    attrs.friendly_name = name;
+    const schedule = model(HEATING, hass);
+    assert.equal(schedule.name, expected);
+    assert.equal(schedule.id, HEATING);
+    assert.equal(attrs.friendly_name, name);
+  }
+  assert.equal(model(HEATING, hass, { names: { [HEATING]: "Scheduler Salon" } }).name, "Scheduler Salon");
+});
