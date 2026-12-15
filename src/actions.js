@@ -215,13 +215,15 @@ export const scheduleModel = (hass, config, id, tr, loc, item = null) => {
   const infos = new Map(slots.map((s) => [s.i, actionInfo(hass, tr, loc, s.action, target)]));
   const colors = valueColors([...infos.values()], base);
   const names = config?.names && typeof config.names === "object" ? config.names : {};
+  const friendly = a.friendly_name;
+  const displayName = typeof friendly === "string" ? friendly.replace(/^scheduler\s+(?=\S)/i, "") : "";
   const ts = hass.states[target];
   return {
     def: defaultValue(slots, infos),
     id,
     st,
     state: st.state,
-    name: names[id] || a.friendly_name || id,
+    name: names[id] || displayName || id,
     enabled: !["off", "completed"].includes(st.state),
     weekdays: Array.isArray(a.weekdays) ? a.weekdays : ["daily"],
     slots,
