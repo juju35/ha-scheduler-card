@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.6 - 2026-12-16
+
+### Fixes
+- Remove the Scheduler prefix from automatic names such as `Scheduler: Heating`, `Scheduler - Heating` and `Scheduler / Heating`. Keep negative values such as `-5 °C` and explicit names intact (#50).
+
 ## 1.10.5 - 2026-12-15
 
 ### Fixes
