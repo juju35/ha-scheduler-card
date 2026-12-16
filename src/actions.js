@@ -216,7 +216,8 @@ export const scheduleModel = (hass, config, id, tr, loc, item = null) => {
   const colors = valueColors([...infos.values()], base);
   const names = config?.names && typeof config.names === "object" ? config.names : {};
   const friendly = a.friendly_name;
-  const displayName = typeof friendly === "string" ? friendly.replace(/^scheduler\s+(?=\S)/i, "") : "";
+  // Strip the prefix only if a label follows. A minus before a digit belongs to the label.
+  const displayName = typeof friendly === "string" ? friendly.replace(/^\s*scheduler(?:[\s:–—/]|-(?!\d))+(?=[^\s:–—/-]|-\d)/i, "") : "";
   const ts = hass.states[target];
   return {
     def: defaultValue(slots, infos),
