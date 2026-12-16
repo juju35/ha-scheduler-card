@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0 - 2026-12-16
+
+### Features
+- The disabled schedules sit under a foldable title, folded by default (the Smart Lock Card's sections): a click on the title unfolds them and folds them back.
+
 ## 1.10.5 - 2026-12-15
 
 ### Fixes

@@ -200,7 +200,7 @@ expanded: true
 | `exclude_tags` | both | None | Hides the schedules carrying one of these tags (applied after `tags`) |
 | `entities` | both | All | Only these schedules: schedule entities (`switch.schedule_…`) or the entities they act on (`climate.living_room`). A list of entity ids in the editor; written as objects (`- entity: …`) it stays YAML-only |
 | `names` | both | Entity name | **YAML only.** A name per schedule entity: `switch.schedule_living_room_heating: Living room` |
-| `show_disabled` | both | `true` | Also show the disabled schedules (always last); `false` hides them |
+| `show_disabled` | both | `true` | Also show the disabled schedules (always last), folded under their title (a click on the title unfolds them); `false` hides them |
 | `sort_by` | both | `name` | Order of the schedules: `name`, `next` (soonest next action first) or `state` (running first); disabled ones always last |
 | `show_badges` | both | `true` | The badges under each tile (sun, days, condition, dates, after the last slot); `false` hides them |
 | `show_condition_status` | both | `false` | The dot of each tile's icon tells whether the conditions of the slot running now, or else of the next one, hold: green (met), amber hourglass (not met, tracked: the slot waits and starts as soon as they hold) or red bar (not met, not tracked: the slot is skipped). As the Scheduler component: is / is not / below / above, all or any of them; an unavailable or unknown entity does not meet its condition. The tooltip lists the conditions not met. Without conditions on that slot, the dot stays as before. On the full card and the mini card's expanded view |

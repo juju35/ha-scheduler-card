@@ -131,6 +131,15 @@ export const STYLE = `
   .chips .aside + .all { margin-left: 4px; }
   .chips + .err { margin: 8px 12px 0; }
 
+  /* Collapsible sections, as in the Smart Lock Card: the disabled schedules sit under their title. */
+  .section-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500;
+                   text-transform: uppercase; letter-spacing: .04em; color: var(--secondary-text-color); }
+  .section-title.toggle { cursor: pointer; user-select: none; }
+  .section-title .chevron { margin-left: auto; width: 16px; height: 16px; transition: transform .2s ease; }
+  .section-title.toggle[aria-expanded="false"] .chevron { transform: rotate(-90deg); }
+  .section-body { display: flex; flex-direction: column; gap: 8px; }
+  .section-body[hidden] { display: none; }
+
   /* ── Today's timeline: one tile per schedule ── */
   .rows { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; }
   .row { box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px 8px; border-radius: 10px;
