@@ -25,6 +25,7 @@ export class SchedulerCard extends HTMLElement {
     this._edit = null;
     this._run = 0;
     this._items = null;
+    this._unfolded = new Set();
     this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
     this.shadowRoot.addEventListener("pointerdown", (ev) => this._dragStart(ev));
     this.shadowRoot.addEventListener("change", (ev) => this._change(ev));
@@ -576,6 +577,27 @@ export class SchedulerCard extends HTMLElement {
     </div>`;
   }
 
+  // Collapsible sections, as in the Smart Lock Card: the disabled schedules sit under their title, folded by
+  // default; a click on the title unfolds them and folds them back.
+  _isCollapsed(key) {
+    return !this._unfolded.has(key);
+  }
+
+  _toggleSection(key) {
+    const next = new Set(this._unfolded);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this._unfolded = next;
+    this._update(this._sig);
+  }
+
+  _disabledSection(disabled, now) {
+    if (!disabled.length) return "";
+    const closed = this._isCollapsed("disabled");
+    const title = `<div class="section-title toggle" data-action="toggle_section" data-section="disabled" role="button" tabindex="0" aria-expanded="${!closed}">${esc(plural(this._hass, this._config, "disabled", disabled.length))}${svgIcon(ICONS.chevronDown, "chevron")}</div>`;
+    return `${title}<div class="section-body"${closed ? " hidden" : ""}>${disabled.map((m) => this._row(m, now)).join("")}</div>`;
+  }
+
   _timeline(models, now) {
     const on = models.filter((m) => m.enabled).length;
     const off = models.length - on;
@@ -585,7 +607,11 @@ export class SchedulerCard extends HTMLElement {
         ${this._config.illustration === false ? "" : `<span class="aside">${esc(this._t("now_hint"))}</span>`}
         ${this._allSwitch()}
       </div>`;
-    const rows = models.length ? models.map((m) => this._row(m, now)).join("") : `<div class="empty">${esc(this._t("no_match"))}</div>`;
+    const enabled = models.filter((m) => m.enabled);
+    const disabled = models.filter((m) => !m.enabled);
+    const rows = models.length
+      ? `${enabled.map((m) => this._row(m, now)).join("")}${this._disabledSection(disabled, now)}`
+      : `<div class="empty">${esc(this._t("no_match"))}</div>`;
     const add =
       this._config.editable === false
         ? ""
@@ -1778,6 +1804,11 @@ export class SchedulerCard extends HTMLElement {
     if (path.some((n) => n.localName === "ha-switch")) return;
     if (action === "new") return this._openNew();
     if (action === "back") return this._showTimeline();
+    if (action === "toggle_section") {
+      const section = path.find((n) => n.dataset?.section);
+      if (section) this._toggleSection(section.dataset.section);
+      return;
+    }
     if (action === "add-slot" && this._view) return this._openSlot(this._view, null);
     if (action === "opts" && this._view) return this._openSlot(this._view, null, null, true);
     const tab = path.find((n) => n.dataset?.tab);

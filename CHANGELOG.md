@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0 - 2026-12-16
+
+### Features
+- Group disabled schedules under a heading that starts collapsed. Click it or press Enter or Space to show or hide the schedules (#51).
+
 ## 1.10.6 - 2026-12-16
 
 ### Fixes

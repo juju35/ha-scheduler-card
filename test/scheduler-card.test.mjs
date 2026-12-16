@@ -521,6 +521,22 @@ test("show_header_toggle on the mini card's expanded view", () => {
   assert.match(el._render(), /data-toggle-all="1"/);
 });
 
+test("disabled schedules fold independently on the full and expanded mini cards", () => {
+  for (const Cls of [sc.SchedulerCard, sc.SchedulerMiniCard]) {
+    const el = card(Cls, { editable: false });
+    if (Cls === sc.SchedulerMiniCard) el._zoomed = true;
+    const toggle = () => el._click({ composedPath: () => [{}, { dataset: { action: "toggle_section", section: "disabled" } }] });
+    const closed = /data-section="disabled"[^>]*aria-expanded="false".*?class="section-body" hidden>/s;
+    assert.match(el._render(), closed);
+    toggle();
+    assert.match(el._html, /data-section="disabled"[^>]*aria-expanded="true".*?class="section-body">/s);
+    assert.ok(el._html.split('class="section-body">')[1].includes(`data-toggle="${AWAY}"`));
+    toggle();
+    assert.match(el._html, closed);
+  }
+  assert.doesNotMatch(card(sc.SchedulerCard, { show_disabled: false })._render(), /data-section="disabled"/);
+});
+
 test("timeline and weekly grid render", () => {
   const el = card();
   const html = el._render();
