@@ -330,6 +330,12 @@ test("the default value of a schedule is changed on every background slot at onc
     [16, 20, 16, 20, 16],
   );
   assert.ok(slots.every((s) => s.actions[0].entity_id === "climate.living_room"));
+  // A slot added on other days becomes a schedule of its own: no default field then
+  await el._openSlot(HEATING, null);
+  el._edit.tab = "options";
+  assert.match(el._render(), /sc-dflt/);
+  Object.assign(el._edit.draft, { dayMode: "custom", days: new Set([0]) });
+  assert.doesNotMatch(el._render(), /sc-dflt/);
   // No default without a background (slots not covering the day).
   await el._openSlot(WATER, null, null, true);
   assert.equal(el._edit.dflt, null);

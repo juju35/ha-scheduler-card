@@ -1275,7 +1275,8 @@ export class SchedulerCard extends HTMLElement {
   // The default value's field of the Options tab (#55).
   _defaultHtml() {
     const d = this._edit?.dflt;
-    if (!d) return "";
+    // A slot moved to other days is saved as a schedule of its own: this one's default is not changed then
+    if (!d || this._newFromSlot(this._edit)) return "";
     const options = this._edit.options.filter((o) => !o.vars);
     const opt = options.find((o) => o.key === d.action);
     const sel = `<select id="sc-dflt" data-dfield="action">${options
