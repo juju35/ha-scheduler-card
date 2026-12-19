@@ -36,6 +36,18 @@ test("charter: tiles with a 10 px radius", () => {
 test("select options follow the theme colours, readable on a dark list (#54)", () => {
   const opt = rules(".form select option").join(";");
   assert.match(opt, /color: var\(--primary-text-color\)/);
-  assert.match(opt, /background-color: var\(--card-background-color/);
+  assert.match(opt, /background-color: var\(--primary-background-color/);
+  assert.match(rules(":host([dark]) .form select").join(";"), /color-scheme: dark/);
   assert.doesNotMatch(opt, /#212121/);
+});
+
+test("the card says the theme's dark mode on its host, for the popups' native lists (#54)", () => {
+  const { SchedulerCard } = load(["SchedulerCard"]);
+  const el = new SchedulerCard();
+  const set = new Set();
+  el.toggleAttribute = (name, on) => (on ? set.add(name) : set.delete(name));
+  el.hass = { themes: { darkMode: true }, states: {} };
+  assert.ok(set.has("dark"));
+  el.hass = { themes: { darkMode: false }, states: {} };
+  assert.ok(!set.has("dark"));
 });

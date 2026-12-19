@@ -85,6 +85,8 @@ export class SchedulerCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    // The native lists of the popups follow Home Assistant's theme, not the system's (#54)
+    this.toggleAttribute?.("dark", !!hass?.themes?.darkMode);
     if (!this._config) return;
     this._watchItems();
     const sig = this._signature();
