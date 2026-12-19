@@ -32,3 +32,10 @@ test("charter: the main action of a block is the only primary button, Delete the
 test("charter: tiles with a 10 px radius", () => {
   assert.match(rules(".row").join(";"), /border-radius: 10px/);
 });
+
+test("select options follow the theme colours, readable on a dark list (#54)", () => {
+  const opt = rules(".form select option").join(";");
+  assert.match(opt, /color: var\(--primary-text-color\)/);
+  assert.match(opt, /background-color: var\(--card-background-color/);
+  assert.doesNotMatch(opt, /#212121/);
+});
