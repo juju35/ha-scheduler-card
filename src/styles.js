@@ -225,6 +225,9 @@ export const STYLE = `
   .legend { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-top: 4px; font-size: 12px; color: var(--secondary-text-color); }
   .legend .sw { display: flex; align-items: center; gap: 6px; }
   .legend .sw i { width: 14px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--b) 85%, transparent); }
+  .legend button.sw { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 4px; }
+  .legend button.sw:hover span, .legend button.sw:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .legend button.sw:focus-visible { outline: 2px solid color-mix(in srgb, var(--sc-accent) 60%, transparent); outline-offset: 2px; }
   .legend .sw.def i { background: color-mix(in srgb, var(--b) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--b) 30%, transparent); }
   .legend .btn { margin-left: auto; }
   .legend .btn + .btn { margin-left: 0; }

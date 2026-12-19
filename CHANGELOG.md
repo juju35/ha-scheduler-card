@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0 - 2026-12-19
+
+### Features
+- **Default value of a schedule**: the Options tab has a **Default value** field when the slots cover the whole day. Changing it replaces the action of every slot that holds the default value (for example *Frost protection* to *Eco*), entity by entity, and leaves the other slots as they are. A click on the default value in the weekly grid's legend opens these options (#55).
+
 ## 1.11.1 - 2026-12-19
 
 ### Fixes
