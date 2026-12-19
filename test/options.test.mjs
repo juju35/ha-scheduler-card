@@ -297,3 +297,41 @@ test("dragging a slot's edge saves its new time, the touching slot follows (#38)
   assert.equal(el._notice, "This slot overlaps another one.");
   assert.ok(sc.slotsClash([{ start: "08:00:00", stop: "10:00:00" }, { start: "09:00:00" }], 0, { rise: 360, set: 1200 }));
 });
+
+test("the default value of a schedule is changed on every background slot at once (#55)", async () => {
+  const h = hassWith();
+  const el = card({}, h);
+  el._render();
+  el._view = HEATING;
+  // The default entry of the legend opens the schedule's options.
+  assert.match(el._render(), /<button class="sw def" data-action="opts"/);
+  await el._openSlot(HEATING, null, null, true);
+  const e = el._edit;
+  assert.equal(e.dflt.from, 'climate.set_temperature|{"temperature":17}');
+  const html = el._render();
+  assert.match(html, /id="sc-dflt" data-dfield="action"/);
+  // Nothing changed: the slots go back as they are.
+  await el._save();
+  let slots = h.calls.at(-1)[2].timeslots;
+  eq(
+    slots.map((s) => s.actions[0].service_data.temperature),
+    [17, 20, 17, 20, 17],
+  );
+  // A temperature of its own: every 17 °C slot takes it, the 20 °C ones stay.
+  await el._openSlot(HEATING, null, null, true);
+  const input = el._edit.options.find((o) => o.input?.field === "temperature");
+  el._input({ composedPath: () => [{ dataset: { dfield: "action" }, value: input.key }] }, true);
+  assert.match(el._render(), /id="sc-dval"/);
+  el._input({ composedPath: () => [{ dataset: { dfield: "value" }, value: "16" }] });
+  await el._save();
+  slots = h.calls.at(-1)[2].timeslots;
+  eq(
+    slots.map((s) => s.actions[0].service_data.temperature),
+    [16, 20, 16, 20, 16],
+  );
+  assert.ok(slots.every((s) => s.actions[0].entity_id === "climate.living_room"));
+  // No default without a background (slots not covering the day).
+  await el._openSlot(WATER, null, null, true);
+  assert.equal(el._edit.dflt, null);
+  assert.doesNotMatch(el._render(), /sc-dflt/);
+});

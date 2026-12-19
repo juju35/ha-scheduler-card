@@ -724,7 +724,10 @@ export class SchedulerCard extends HTMLElement {
       .sort((a, b) => (a.key === def) - (b.key === def))
       .map(
         (i) =>
-          `<span class="sw${i.key === def ? " def" : ""}" style="--b:${m.colors.get(i.key)}"><i></i>${esc(i.key === def ? this._t("default_value", { value: i.label }) : i.label)}</span>`,
+          i.key === def && editable
+            ? // The default value opens the schedule's options, where it is changed (#55).
+              `<button class="sw def" data-action="opts" style="--b:${m.colors.get(i.key)}" title="${esc(this._t("default_change"))}"><i></i>${esc(this._t("default_value", { value: i.label }))}</button>`
+            : `<span class="sw${i.key === def ? " def" : ""}" style="--b:${m.colors.get(i.key)}"><i></i>${esc(i.key === def ? this._t("default_value", { value: i.label }) : i.label)}</span>`,
       )
       .join("");
     const add = editable
@@ -862,6 +865,7 @@ export class SchedulerCard extends HTMLElement {
       .join("");
     return `<div class="form">
         <label for="sc-oname">${esc(this._t("name"))}</label><input id="sc-oname" type="text" data-ofield="name" value="${esc(o.name)}">
+        ${this._edit?.mode === "slot" ? this._defaultHtml() : ""}
         <label for="sc-tag">${esc(this._t("tags"))}</label><div class="tagset">${o.tags
           .map((x) => `<span class="tg">${esc(x)}<button class="x" data-untag="${esc(x)}" title="${esc(this._t("remove"))}" aria-label="${esc(`${this._t("remove")} ${x}`)}">${svgIcon(ICONS.close)}</button></span>`)
           .join("")}<input id="sc-tag" type="text" data-tag="1" placeholder="${esc(this._t("add_tag"))}"></div>
@@ -1222,6 +1226,7 @@ export class SchedulerCard extends HTMLElement {
     const opts = optionsOf(item);
     this._edit = {
       ...e,
+      dflt: this._defaultDraft(m, item, options),
       loading: false,
       item,
       options,
@@ -1235,6 +1240,52 @@ export class SchedulerCard extends HTMLElement {
       initialOpts: JSON.parse(JSON.stringify(opts)),
     };
     this._update(this._sig);
+  }
+
+  // The schedule's default value (#55): the action of the slots drawn as the grid's background, as stored, to be
+  // replaced on all of them at once from the Options tab. Null when the grid has no default (slots not covering
+  // the whole day) or when that action is a custom one with variables.
+  _defaultDraft(m, item, options) {
+    if (!m.def) return null;
+    const at = m.slots.find((s) => m.infos.get(s.i)?.key === m.def);
+    const a = at && item.timeslots?.[at.i]?.actions?.[0];
+    if (!a) return null;
+    const from = actionKey(a.service, a.service_data);
+    if (!options.some((o) => o.key === from && !o.vars)) return null;
+    return { from, action: from, value: "" };
+  }
+
+  // Every slot holding the default value takes the new one, entity by entity; the others are left as they are. An
+  // error key, or null.
+  _applyDefault(e, slots) {
+    const d = e.dflt;
+    if (!d || d.action === d.from) return null;
+    const act = this._actionData(
+      e.options.find((o) => o.key === d.action && !o.vars),
+      d.value,
+    );
+    if (!act) return "err_action";
+    const data = Object.keys(act.data).length ? { service_data: act.data } : {};
+    const isDef = (a) => a && actionKey(a.service, a.service_data) === d.from;
+    for (const s of slots)
+      if (isDef(s.actions?.[0])) s.actions = s.actions.map((a) => (isDef(a) ? { service: act.service, ...(a.entity_id ? { entity_id: a.entity_id } : {}), ...data } : a));
+    return null;
+  }
+
+  // The default value's field of the Options tab (#55).
+  _defaultHtml() {
+    const d = this._edit?.dflt;
+    if (!d) return "";
+    const options = this._edit.options.filter((o) => !o.vars);
+    const opt = options.find((o) => o.key === d.action);
+    const sel = `<select id="sc-dflt" data-dfield="action">${options
+      .map((o) => `<option value="${esc(o.key)}"${o.key === d.action ? " selected" : ""}>${esc(o.label)}</option>`)
+      .join("")}</select>`;
+    const value = opt?.input
+      ? `<label for="sc-dval">${esc(this._t(opt.input.field === "temperature" ? "act_temperature" : opt.input.field === "position" ? "act_position" : "act_value"))}</label>
+        <div class="pair"><input id="sc-dval" type="number" data-dfield="value" min="${opt.input.min}" max="${opt.input.max}" step="${opt.input.step}" value="${esc(d.value ?? "")}">${opt.input.unit ? `<span class="u">${esc(opt.input.unit)}</span>` : ""}</div>`
+      : "";
+    return `<label for="sc-dflt">${esc(this._t("default_mode"))}</label>${sel}${value}<div class="note full">${esc(this._t("default_hint"))}</div>`;
   }
 
   // The actions offered for an entity of a schedule: the schedule's own actions first, then those of the entity. A
@@ -1455,7 +1506,8 @@ export class SchedulerCard extends HTMLElement {
       if (!e.item) return;
       service = "edit";
       payload = { entity_id: e.id };
-      const err = this._applyOptions(e, payload, (e.item.timeslots || []).map(cleanSlot));
+      const slots = (e.item.timeslots || []).map(cleanSlot);
+      const err = this._applyDefault(e, slots) || this._applyOptions(e, payload, slots);
       if (err) return this._fail(this._t(err));
     } else if (this._newFromSlot(e)) {
       // A slot added on other days than the schedule's: a schedule of its own with the same entities and options
@@ -1474,7 +1526,7 @@ export class SchedulerCard extends HTMLElement {
       if (r.error) return this._fail(r.error);
       service = "edit";
       payload = { entity_id: e.id, weekdays: this._weekdaysOf(e) };
-      const err = this._applyOptions(e, payload, r.slots);
+      const err = this._applyDefault(e, r.slots) || this._applyOptions(e, payload, r.slots);
       if (err) return this._fail(this._t(err));
     }
     e.saving = true;
@@ -1618,6 +1670,16 @@ export class SchedulerCard extends HTMLElement {
     const el = ev.composedPath()[0];
     const e = this._edit;
     if (!el?.dataset || !e) return;
+    if (el.dataset.dfield && e.dflt) {
+      const f = el.dataset.dfield;
+      e.dflt[f] = el.value;
+      if (f === "action") {
+        const opt = e.options.find((o) => o.key === el.value);
+        e.dflt.value = opt?.input ? String(opt.input.min) : "";
+        if (change) this._update(this._sig);
+      }
+      return;
+    }
     if (el.dataset.ofield && e.opts) {
       const f = el.dataset.ofield;
       e.opts[f] = el.type === "checkbox" ? !!el.checked : el.value;
