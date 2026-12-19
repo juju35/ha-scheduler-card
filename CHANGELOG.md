@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1 - 2026-12-19
+
+### Fixes
+- Make the options of the slot editor's drop-down lists readable in a dark theme: they now use the theme's text and page background colours instead of a fixed dark text, and the lists the system draws (Safari) follow Home Assistant's dark mode (#54).
+
 ## 1.11.0 - 2026-12-16
 
 ### Features

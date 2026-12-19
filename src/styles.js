@@ -251,7 +251,12 @@ export const STYLE = `
   .form .full { grid-column: 1 / -1; }
   .form input, .form select { box-sizing: border-box; width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--primary-text-color);
                               background: transparent; border: 1px solid var(--divider-color, rgba(127,127,127,.3)); border-radius: 8px; padding: 6px 8px; }
-  .form select option { color: #212121; }
+  /* Options follow the theme: a fixed dark text vanished on the dark list of a dark theme (#54). The page's background
+     first (opaque), the card's being see-through with a glass theme; color-scheme for the lists drawn by the system
+     (Safari), which ignore the options' colours. */
+  .form select { color-scheme: light; }
+  :host([dark]) .form select { color-scheme: dark; }
+  .form select option { color: var(--primary-text-color); background-color: var(--primary-background-color, var(--card-background-color, #fff)); }
   .form input:focus, .form select:focus { outline: 2px solid color-mix(in srgb, var(--sc-accent) 60%, transparent); outline-offset: 0; }
   .pair { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .pair input, .pair select { flex: 1 1 0; }
