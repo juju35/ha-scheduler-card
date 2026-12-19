@@ -5,6 +5,11 @@
 ### Features
 - **Default value of a schedule**: the Options tab has a **Default value** field when the slots cover the whole day. Changing it replaces the action of every slot that holds the default value (for example *Frost protection* to *Eco*), entity by entity, and leaves the other slots as they are. A click on the default value in the weekly grid's legend opens these options (#55).
 
+## 1.11.1 - 2026-12-19
+
+### Fixes
+- Make the options of the slot editor's drop-down lists readable in a dark theme: they now use the theme's text and page background colours instead of a fixed dark text, and the lists the system draws (Safari) follow Home Assistant's dark mode (#54).
+
 ## 1.11.0 - 2026-12-16
 
 ### Features
