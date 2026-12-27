@@ -442,11 +442,22 @@ export class SchedulerCard extends HTMLElement {
     return models.some((m) => this._runningNow(m, now)) ? "active" : "idle";
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill stays right after the title only while the whole title and the pill's whole label fit on that
   // row; otherwise it takes a line of its own under the statistics or the next action (.below), and when even then
   // the line is too narrow for it or (on the banner) the text would run into the timeline strip, it keeps its dot
   // alone (.pill-dot). Measured in the real fonts, so that every language and title length gets its own answer.
-  _fitPill() {
+  _measurePill() {
     // Home Assistant's <ha-card> (a Lit element) shows its content only from its first update, a microtask after it
     // is connected: measured before, everything is 0 px wide and the pill lands on the wrong line. Fitted then.
     const haCard = this.shadowRoot?.querySelector?.("ha-card");
