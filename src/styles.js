@@ -4,7 +4,7 @@
 import { ACCENT } from "./actions.js";
 
 export const STYLE = `
-  :host { --sc-accent: ${ACCENT}; --sc-ok: var(--success-color, #43a047); --sc-warn: var(--warning-color, #ffa600);
+  :host { display: block; --sc-accent: ${ACCENT}; --sc-ok: var(--success-color, #43a047); --sc-warn: var(--warning-color, #ffa600);
           --sc-danger: var(--error-color, #db4437); --sc-na: var(--disabled-text-color, #9e9e9e); display: block; }
   ha-card { overflow: hidden; position: relative; container-type: inline-size; }
   /* A size container has no width of its own content: in a parent sized by its content the card would fall to a
