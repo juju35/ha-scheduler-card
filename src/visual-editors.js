@@ -6,7 +6,7 @@ import { discover } from "./schedules.js";
 import { SPECIAL_TAGS, listOf } from "./actions.js";
 
 // Options on by default (left out of the YAML while on).
-export const ON_BY_DEFAULT = ["illustration", "show_disabled", "editable", "show_badges", "zoom", "condition_status_animation"];
+export const ON_BY_DEFAULT = ["illustration", "animations", "show_disabled", "editable", "show_badges", "zoom", "condition_status_animation"];
 export const LANGUAGES = [
   ["en", "English"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"], ["sr", "Српски"], ["sr-Latn", "Srpski (latinica)"],
   ["it", "Italiano"], ["nl", "Nederlands"], ["pt", "Português (Portugal)"], ["pl", "Polski"], ["ro", "Română"], ["da", "Dansk"],
@@ -42,7 +42,7 @@ export class SchedulerCardEditor extends HTMLElement {
 
   _schema() {
     const tr = (k) => t(this._hass, this._config, k);
-    const toggles = ["illustration", "show_disabled", "editable", "show_badges", "show_header_toggle", "show_condition_status", "condition_status_animation", "show_entities"];
+    const toggles = ["illustration", "animations", "show_disabled", "editable", "show_badges", "show_header_toggle", "show_condition_status", "condition_status_animation", "show_entities"];
     if (this.constructor.mini) toggles.push("zoom", "expanded");
     const grid = [
       {

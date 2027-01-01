@@ -78,6 +78,7 @@ export default {
   status_idle: "Miruje",
   status_warn: "Nema rasporeda",
   title: "Naslov",
+  animations: "Animacije",
   illustration: "Ilustracija",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Automatski (prati temu)",

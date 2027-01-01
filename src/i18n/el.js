@@ -76,6 +76,7 @@ export default {
   status_idle: "Αδρανές",
   status_warn: "Κανένα πρόγραμμα",
   title: "Τίτλος",
+  animations: "Κινούμενα σχέδια",
   illustration: "Εικονογράφηση",
   illustration_theme: "Θέμα εικονογράφησης",
   theme_auto: "Αυτόματο (ακολουθεί το θέμα)",

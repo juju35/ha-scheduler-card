@@ -80,6 +80,7 @@ export default {
   status_idle: "Неактивно",
   status_warn: "Нет расписания",
   title: "Заголовок",
+  animations: "Анимации",
   illustration: "Иллюстрация",
   illustration_theme: "Тема иллюстрации",
   theme_auto: "Автоматически (по теме)",

@@ -80,6 +80,7 @@ export default {
   status_idle: "Nečinné",
   status_warn: "Žádný plán",
   title: "Název",
+  animations: "Animace",
   illustration: "Ilustrace",
   illustration_theme: "Motiv ilustrace",
   theme_auto: "Automaticky (podle motivu)",

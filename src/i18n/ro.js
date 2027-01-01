@@ -78,6 +78,7 @@ export default {
   status_idle: "Inactiv",
   status_warn: "Niciun program",
   title: "Titlu",
+  animations: "Animații",
   illustration: "Ilustrație",
   illustration_theme: "Tema ilustrației",
   theme_auto: "Automat (urmează tema)",

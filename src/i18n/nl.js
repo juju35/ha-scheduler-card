@@ -76,6 +76,7 @@ export default {
   status_idle: "Inactief",
   status_warn: "Geen schema",
   title: "Titel",
+  animations: "Animaties",
   illustration: "Illustratie",
   illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch (volgt het thema)",

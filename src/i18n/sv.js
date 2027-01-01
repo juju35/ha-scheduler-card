@@ -76,6 +76,7 @@ export default {
   status_idle: "Vilande",
   status_warn: "Inget schema",
   title: "Titel",
+  animations: "Animationer",
   illustration: "Illustration",
   illustration_theme: "Illustrationens tema",
   theme_auto: "Automatiskt (följer temat)",
