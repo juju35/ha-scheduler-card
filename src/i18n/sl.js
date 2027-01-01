@@ -80,6 +80,7 @@ export default {
   status_idle: "Nedejavno",
   status_warn: "Ni urnika",
   title: "Naslov",
+  animations: "Animacije",
   illustration: "Ilustracija",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno (sledi temi)",

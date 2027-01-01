@@ -78,6 +78,7 @@ export default {
   status_idle: "Dīkstāvē",
   status_warn: "Nav grafika",
   title: "Virsraksts",
+  animations: "Animācijas",
   illustration: "Ilustrācija",
   illustration_theme: "Ilustrācijas tēma",
   theme_auto: "Automātiski (atbilstoši tēmai)",

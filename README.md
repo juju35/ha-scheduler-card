@@ -219,6 +219,7 @@ expanded: true
 | `condition_states` | both | None | **YAML only.** The values offered for a condition on an entity, by entity id, `*` wildcard or domain: a list of states (a state, or `value` and `name`), or a number range (`min`, `max`, `step`, `unit`) |
 | `customize` | both | None | **YAML only.** Your own actions, by entity id or domain: a list of `name`, `service`, `service_data` and `variables`, offered first in the editors (see [Custom actions with variables](#custom-actions-with-variables)) |
 | `illustration` | both | `true` | The illustrated header with today's timeline; `false` for a classic header with a round icon |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme, evening in the two hours before sunset with a light theme), `day` or `night` |
 | `next_actions` | mini | `3` | Number of upcoming actions listed (1 to 10) |
 | `zoom` | mini | `true` | Detail button at the top right: unfolds the full card and back (`false` removes it). The full card's options above apply to the unfolded view and are also set in the mini card's visual editor |

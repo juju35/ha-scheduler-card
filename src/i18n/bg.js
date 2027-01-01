@@ -76,6 +76,7 @@ export default {
   status_idle: "Неактивно",
   status_warn: "Няма график",
   title: "Заглавие",
+  animations: "Анимации",
   illustration: "Илюстрация",
   illustration_theme: "Тема на илюстрацията",
   theme_auto: "Автоматично (следва темата)",

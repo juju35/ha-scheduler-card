@@ -80,6 +80,7 @@ export default {
   status_idle: "Bezczynny",
   status_warn: "Brak harmonogramu",
   title: "Tytuł",
+  animations: "Animacje",
   illustration: "Ilustracja",
   illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie (zgodnie z motywem)",

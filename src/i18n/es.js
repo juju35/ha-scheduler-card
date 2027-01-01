@@ -76,6 +76,7 @@ export default {
   status_idle: "En reposo",
   status_warn: "Sin programación",
   title: "Título",
+  animations: "Animaciones",
   illustration: "Ilustración",
   illustration_theme: "Tema de la ilustración",
   theme_auto: "Automático (sigue el tema)",
