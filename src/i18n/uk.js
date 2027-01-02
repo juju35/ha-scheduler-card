@@ -176,4 +176,7 @@ export default {
   sort_state: "Активні спершу",
   time_step: "Крок часу",
   exclude_tags: "Приховані теги",
+  brightness: "Яскравість",
+  color_temperature: "Колірна температура",
+  effect: "Ефект",
 };

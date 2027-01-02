@@ -176,4 +176,7 @@ export default {
   sort_state: "Aktivni najprej",
   time_step: "Časovni korak",
   exclude_tags: "Skrite oznake",
+  brightness: "Svetlost",
+  color_temperature: "Barvna temperatura",
+  effect: "Učinek",
 };

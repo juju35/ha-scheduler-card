@@ -1,5 +1,5 @@
 // The captures of the README, shared by the screenshot scripts and the test that flags orphan files.
-import { at, MULTI_ACTIONS } from "./mock.mjs";
+import { at, LIGHT_SETTINGS, MULTI_ACTIONS } from "./mock.mjs";
 
 const pair = (file, extra = {}) => [
   { file, theme: "light", ...extra },
@@ -43,6 +43,8 @@ export const SHOTS = [
   }),
   // …and the slot's action, entity by entity (the popup scrolled down).
   ...pair("card-edit-actions", { tag: "scheduler-card", config: {}, hass: { actions: MULTI_ACTIONS }, clicks: [GARDEN, '.blk[data-slot="0"]'], scroll: ".modal" }),
+  // What a light turns on with: brightness, color temperature, effect (the popup scrolled down).
+  ...pair("card-edit-light", { tag: "scheduler-card", config: {}, hass: { actions: LIGHT_SETTINGS }, clicks: [GARDEN, '.blk[data-slot="0"]'], scroll: ".modal" }),
   // show_entities: the entities' names under each tile's state line.
   ...pair("card-entities", { tag: "scheduler-card", config: { show_entities: true }, hass: { actions: MULTI_ACTIONS } }),
   // A new schedule.

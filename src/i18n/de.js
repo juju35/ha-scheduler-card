@@ -172,4 +172,7 @@ export default {
   sort_state: "Laufende zuerst",
   time_step: "Zeitschritt",
   exclude_tags: "Ausgeblendete Tags",
+  brightness: "Helligkeit",
+  color_temperature: "Farbtemperatur",
+  effect: "Effekt",
 };

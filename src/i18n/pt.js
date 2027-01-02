@@ -172,4 +172,7 @@ export default {
   sort_state: "Em curso primeiro",
   time_step: "Passo de tempo",
   exclude_tags: "Etiquetas ocultas",
+  brightness: "Brilho",
+  color_temperature: "Temperatura de cor",
+  effect: "Efeito",
 };

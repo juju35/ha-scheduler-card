@@ -172,4 +172,7 @@ export default {
   sort_state: "Aktive først",
   time_step: "Tidstrin",
   exclude_tags: "Skjulte tags",
+  brightness: "Lysstyrke",
+  color_temperature: "Farvetemperatur",
+  effect: "Effekt",
 };

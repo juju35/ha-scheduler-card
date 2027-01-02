@@ -40,7 +40,7 @@ The cards are built on top of the [Scheduler component](https://github.com/niels
   - **badges**: a time relative to the sun (« Sunset −00:30 »), workdays or weekend, its first condition (« Family is Home »), its dates (« Until Dec 31 », « Dec 20 → Jan 4 ») and what happens after its last slot (« Once · then stop »); a schedule starting later reads « Starts Sun, Dec 20 » (`show_badges: false` hides the badges)
 - A tinted **New schedule** button: name, **time slots or a single time** (« turn off at 23:00 »), one entity or **several of the same kind**, action, start and end (fixed or **relative to sunrise / sunset**), days, and an **Options** tab; created with `scheduler.add`
 - Click a schedule for its **weekly grid**: text tabs to switch schedule, rows Monday to Sunday with the slots as **blocks labelled with their value**, today highlighted with a "now" marker, the value that covers the rest of the day drawn as the background (« 17 °C (default) »), a legend and the **weekly total** (« 20 °C 35 h / week »)
-- **Slot editor** in a popup at the top of the card: the schedule's **entities** (name and icon), with a **Change** button to pick others of the same kind (applied to every slot); start and end, each a fixed time or an offset **before / after sunrise or sunset** (with today's time), action — **entity by entity** when the slot's entities do not share the same action (« Garden lights · On 100 % », « Terrace wall light · On 15 % ») — and days as **Every day / Workdays / Weekend** (the Workday sensor's, holidays skipped) or chosen days; saved with `scheduler.edit`; click an empty spot of the grid (or **Add slot**) to add a slot at that hour; **Split** a slot in two or **Merge** it with the next one; a new start or end carries the touching slot before or after along (the slot that ended at the old start now ends at the new one, the slot that started at the old end now starts at the new one — no gap, no refusal, [#38](https://github.com/juju35/ha-scheduler-card/issues/38)); slots that still overlap are refused, the last slot's deletion removes the schedule after a confirmation
+- **Slot editor** in a popup at the top of the card: the schedule's **entities** (name and icon), with a **Change** button to pick others of the same kind (applied to every slot); start and end, each a fixed time or an offset **before / after sunrise or sunset** (with today's time), action — **entity by entity** when the slot's entities do not share the same action (« Garden lights · On 100 % », « Terrace wall light · On 15 % »), a light with its [brightness, color temperature and effect](#lights) — and days as **Every day / Workdays / Weekend** (the Workday sensor's, holidays skipped) or chosen days; saved with `scheduler.edit`; click an empty spot of the grid (or **Add slot**) to add a slot at that hour; **Split** a slot in two or **Merge** it with the next one; a new start or end carries the touching slot before or after along (the slot that ended at the old start now ends at the new one, the slot that started at the old end now starts at the new one — no gap, no refusal, [#38](https://github.com/juju35/ha-scheduler-card/issues/38)); slots that still overlap are refused, the last slot's deletion removes the schedule after a confirmation
 - **Options** of a schedule (a tab of the slot editor, the **Options** button of the weekly grid, or a click on the legend's default value): its **name**, its **default value** (the background of the grid: changing it replaces the action of every slot holding it, the other slots untouched), its **tags**, **conditions** on other entities (is / is not / below / above, all or any of them, optionally re-checked as soon as they change), a **period** between two dates, and **after the last slot**: repeat, stop (disable it) or delete it; and **Duplicate** (`scheduler.copy`)
 - **Drag the edges** of a slot on the weekly grid to move its start or end, by the time step (`time_step`, 15 min by default); the touching slot follows the edge
 - Mini card: the same illustrated header (the next action on its sky), then the next actions of all your schedules (time, coloured icon, name, action), and a detail button at the top right that unfolds the full card; a click anywhere outside the card folds it back
@@ -281,6 +281,12 @@ customize:
 
 Editing a slot whose stored action matches a custom action with variables (same service, same fixed data, a value for every required variable) selects it with its stored values; data the action does not set is kept as is.
 
+### Lights
+
+**On** for a light shows the settings it supports: **Brightness** (%), **Color temperature** (K, within the light's range) and **Effect** (from its list, a night light for example). Each can be left empty: the light then keeps its own. They are stored in the action (`brightness_pct`, `color_temp_kelvin`, `effect`) and shown where the action is (« On 20 % · 2200 K »).
+
+A brightness stored out of 255 is shown in %, and only rewritten when you change the action. A color temperature chosen here replaces the color the action had. A light that only turns on and off has none of these fields.
+
 ## Screenshots
 
 ### Animations
@@ -331,6 +337,12 @@ A schedule on two lights with their own brightness: its entities above the times
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-scheduler-card/main/screenshots/card-edit-entities.png" alt="entities in the slot editor" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-scheduler-card/main/screenshots/card-edit-entities-dark.png" alt="entities in the slot editor, dark theme" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-scheduler-card/main/screenshots/card-edit-actions.png" alt="actions entity by entity" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-scheduler-card/main/screenshots/card-edit-actions-dark.png" alt="actions entity by entity, dark theme" width="400"> |
+
+What a light turns on with:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-scheduler-card/main/screenshots/card-edit-light.png" alt="brightness, color temperature and effect of a light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-scheduler-card/main/screenshots/card-edit-light-dark.png" alt="brightness, color temperature and effect of a light, dark theme" width="400"> |
 
 A slot starting after sunrise, with today's time, and the day presets:
 

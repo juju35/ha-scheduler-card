@@ -174,4 +174,7 @@ export default {
   sort_state: "Active întâi",
   time_step: "Pas de timp",
   exclude_tags: "Etichete ascunse",
+  brightness: "Luminozitate",
+  color_temperature: "Temperatura culorii",
+  effect: "Efect",
 };

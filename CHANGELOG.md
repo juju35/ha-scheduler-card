@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Lights**: turning a light on from a schedule can set its brightness, its color temperature and its effect (a night light, for example): the fields it supports show under the action, in the slot editor and for a new schedule, each left empty to keep the light as it is. The schedule tells them (« On 20 % · 2200 K ») (#67).
+
 ## 1.13.0 - 2027-01-01
 
 ### Features

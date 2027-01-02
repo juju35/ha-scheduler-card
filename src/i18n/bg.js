@@ -172,4 +172,7 @@ export default {
   sort_state: "Активните първо",
   time_step: "Стъпка на времето",
   exclude_tags: "Скрити етикети",
+  brightness: "Яркост",
+  color_temperature: "Цветова температура",
+  effect: "Ефект",
 };
