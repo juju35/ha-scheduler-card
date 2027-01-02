@@ -174,4 +174,7 @@ export default {
   sort_state: "Aktīvie vispirms",
   time_step: "Laika solis",
   exclude_tags: "Slēptās birkas",
+  brightness: "Spilgtums",
+  color_temperature: "Krāsas temperatūra",
+  effect: "Efekts",
 };

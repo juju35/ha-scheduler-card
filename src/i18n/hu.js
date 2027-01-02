@@ -172,4 +172,7 @@ export default {
   sort_state: "Futók elöl",
   time_step: "Időlépés",
   exclude_tags: "Elrejtett címkék",
+  brightness: "Fényerő",
+  color_temperature: "Színhőmérséklet",
+  effect: "Effektus",
 };

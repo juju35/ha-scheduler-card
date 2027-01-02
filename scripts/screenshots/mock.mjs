@@ -23,7 +23,10 @@ const TARGETS = {
   "cover.living_room_blinds": st("cover.living_room_blinds", "open", { friendly_name: "Living room blinds", icon: "mdi:blinds", current_position: 100 }),
   "light.garden": st("light.garden", "off", { friendly_name: "Garden lights", icon: "mdi:lightbulb" }),
   "light.terrace": st("light.terrace", "off", { friendly_name: "Terrace wall light", icon: "mdi:wall-sconce-flat" }),
-  "light.porch": st("light.porch", "off", { friendly_name: "Porch light", icon: "mdi:outdoor-lamp" }),
+  "light.porch": st("light.porch", "off", {
+    friendly_name: "Porch light", icon: "mdi:outdoor-lamp", supported_color_modes: ["color_temp", "rgbw"], min_color_temp_kelvin: 2200,
+    max_color_temp_kelvin: 6500, effect_list: ["Candlelight", "Cozy", "Night light", "Relax"],
+  }),
   "water_heater.boiler": st("water_heater.boiler", "off", { friendly_name: "Water heater", icon: "mdi:water", operation_list: ["eco", "electric"] }),
   "input_boolean.away_mode": st("input_boolean.away_mode", "off", { friendly_name: "Away mode", icon: "mdi:home" }),
   // Entities of the schedules' conditions.
@@ -139,6 +142,11 @@ export const MULTI_ACTIONS = {
     { service: "light.turn_on", entity_id: "light.garden", service_data: { brightness: 255 } },
     { service: "light.turn_on", entity_id: "light.terrace", service_data: { brightness: 38.25 } },
   ],
+};
+
+// The porch light as a night light: its brightness and its color temperature (#67).
+export const LIGHT_SETTINGS = {
+  garden_lights: [{ service: "light.turn_on", entity_id: "light.porch", service_data: { brightness: 51, color_temp_kelvin: 2200 } }],
 };
 
 // `values`: entity states to change ({ entity_id: state }); `conditions`: per schedule slug, conditions to put on

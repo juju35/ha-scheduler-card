@@ -174,4 +174,7 @@ export default {
   sort_state: "Активни прво",
   time_step: "Корак времена",
   exclude_tags: "Скривене ознаке",
+  brightness: "Осветљеност",
+  color_temperature: "Температура боје",
+  effect: "Ефекат",
 };

@@ -172,4 +172,7 @@ export default {
   sort_state: "Ενεργά πρώτα",
   time_step: "Βήμα χρόνου",
   exclude_tags: "Κρυφές ετικέτες",
+  brightness: "Φωτεινότητα",
+  color_temperature: "Θερμοκρασία χρώματος",
+  effect: "Εφέ",
 };

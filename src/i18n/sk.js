@@ -176,4 +176,7 @@ export default {
   sort_state: "Bežiace najprv",
   time_step: "Časový krok",
   exclude_tags: "Skryté štítky",
+  brightness: "Jas",
+  color_temperature: "Teplota farby",
+  effect: "Efekt",
 };

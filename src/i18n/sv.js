@@ -172,4 +172,7 @@ export default {
   sort_state: "Pågående först",
   time_step: "Tidssteg",
   exclude_tags: "Dolda taggar",
+  brightness: "Ljusstyrka",
+  color_temperature: "Färgtemperatur",
+  effect: "Effekt",
 };

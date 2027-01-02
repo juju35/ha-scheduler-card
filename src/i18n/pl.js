@@ -176,4 +176,7 @@ export default {
   sort_state: "Aktywne najpierw",
   time_step: "Krok czasu",
   exclude_tags: "Ukryte tagi",
+  brightness: "Jasność",
+  color_temperature: "Temperatura barwowa",
+  effect: "Efekt",
 };

@@ -108,7 +108,9 @@ export const actionInfo = (hass, tr, loc, action, entityId) => {
     const b = num(d.brightness_pct) ?? (num(d.brightness) !== null ? Math.round((num(d.brightness) / 255) * 100) : null);
     const p = num(d.percentage);
     const v = b ?? p;
-    out = v !== null ? { label: `${tr("act_on")} ${pct(v)}`, short: pct(v), verb: true, off: false } : verb("act_on");
+    const k = domain === "light" ? num(d.color_temp_kelvin) : null;
+    const more = [v !== null ? pct(v) : "", k !== null ? `${k} K` : "", domain === "light" && d.effect ? String(d.effect) : ""].filter(Boolean);
+    out = more.length ? { label: `${tr("act_on")} ${more.join(" · ")}`, short: more[0], verb: true, off: false } : verb("act_on");
   } else if (svc === "turn_off") out = verb("act_off", { off: true });
   else if (svc === "toggle") out = verb("act_toggle");
   else if (svc === "open_cover" || svc === "open_valve") out = verb("act_open");
@@ -642,7 +644,8 @@ export const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b) || (n
 // the data the action does not set, kept as is), or null when the stored action is not this one.
 export const matchVars = (opt, service, data) => {
   if (!opt?.vars || opt.service !== service) return null;
-  const d = data && typeof data === "object" ? data : {};
+  const stored = data && typeof data === "object" ? data : {};
+  const d = opt.read ? opt.read(stored) : stored;
   for (const [k, v] of Object.entries(opt.data || {})) if (opt.vars.every((x) => x.field !== k) && !sameValue(d[k], v)) return null;
   const vals = {};
   for (const x of opt.vars) {
@@ -697,7 +700,7 @@ export const varsData = (opt, vals = {}, keep = {}) => {
       data[x.field] = tidy(n * x.scale);
     }
   }
-  return data;
+  return opt.write ? opt.write(data) : data;
 };
 
 // The entities a new schedule can act on: the action domains, narrowed by `include` and `exclude` (entity ids or
@@ -788,6 +791,30 @@ export const addDays = (date, d) => {
   return Number.isFinite(ms) ? new Date(ms + d * 86400000).toISOString().slice(0, 10) : date;
 };
 
+// The settings of a light when it turns on (#67): its brightness, colour temperature and effect, those it supports,
+// each left as it is when empty. `text`: the card's own word for the field.
+const LIGHT_COLORS = ["color_temp_kelvin", "kelvin", "color_temp", "rgb_color", "rgbw_color", "rgbww_color", "hs_color", "xy_color", "color_name", "white", "profile"];
+export const lightVars = (attributes = {}) => {
+  const modes = Array.isArray(attributes.supported_color_modes) ? attributes.supported_color_modes : [];
+  const vars = [];
+  const number = (field, text, min, max, step, unit) => vars.push({ field, text, optional: true, type: "number", min, max, step, unit, scale: 1 });
+  if (modes.some((m) => m !== "onoff" && m !== "unknown")) number("brightness_pct", "brightness", 1, 100, 1, "%");
+  if (modes.includes("color_temp")) number("color_temp_kelvin", "color_temperature", num(attributes.min_color_temp_kelvin) ?? 2000, num(attributes.max_color_temp_kelvin) ?? 6535, 50, "K");
+  const effects = Array.isArray(attributes.effect_list) ? attributes.effect_list : [];
+  if (effects.length) vars.push({ field: "effect", text: "effect", optional: true, type: "list", options: effects.map((e) => ({ value: e, label: String(e) })) });
+  return vars;
+};
+// A stored action may say its brightness out of 255 and its temperature in mireds: read as the fields show them.
+export const lightRead = (data = {}) => {
+  const { brightness, color_temp, kelvin, ...d } = data;
+  if (num(brightness) !== null && d.brightness_pct === undefined) d.brightness_pct = Math.max(1, Math.round((num(brightness) / 255) * 100));
+  const k = num(kelvin) ?? (num(color_temp) > 0 ? Math.round(1e6 / num(color_temp)) : null);
+  if (k !== null && d.color_temp_kelvin === undefined) d.color_temp_kelvin = k;
+  return d;
+};
+// Home Assistant takes a single colour: a temperature chosen here replaces the one stored.
+export const lightWrite = (data) => (data.color_temp_kelvin === undefined ? data : Object.fromEntries(Object.entries(data).filter(([k]) => k === "color_temp_kelvin" || !LIGHT_COLORS.includes(k))));
+
 // The actions the editor offers for an entity: turning on and off, opening and closing, a temperature or a
 // position to enter, a preset or an option to pick.
 export const domainActions = (hass, entityId) => {
@@ -797,7 +824,9 @@ export const domainActions = (hass, entityId) => {
   const on = (svc = `${d}.turn_on`) => ({ service: svc, data: {} });
   const off = (svc = `${d}.turn_off`) => ({ service: svc, data: {} });
   const list = [];
-  if (["light", "switch", "input_boolean", "fan", "humidifier", "media_player", "automation", "water_heater"].includes(d)) list.push(on(), off());
+  const vars = d === "light" ? lightVars(a) : [];
+  if (vars.length) list.push({ ...on(), vars, read: lightRead, write: lightWrite }, off());
+  else if (["light", "switch", "input_boolean", "fan", "humidifier", "media_player", "automation", "water_heater"].includes(d)) list.push(on(), off());
   if (d === "cover") list.push(on("cover.open_cover"), off("cover.close_cover"), { service: "cover.set_cover_position", data: {}, input: { field: "position", min: 0, max: 100, step: 1, unit: "%" } });
   if (d === "valve") list.push(on("valve.open_valve"), off("valve.close_valve"));
   if (d === "climate" || d === "water_heater") {

@@ -941,7 +941,7 @@ export class SchedulerCard extends HTMLElement {
   _varInput(x, k, value, pe = null) {
     const id = pe === null ? `sc-var${k}` : `sc-var${k}-${pe}`;
     const at = pe === null ? "" : ` data-pe="${pe}"`;
-    const label = `<label for="${id}">${esc(x.label)}</label>`;
+    const label = `<label for="${id}">${esc(x.text ? this._t(x.text) : x.label)}</label>`;
     if (x.type === "list") {
       const opts = `${x.optional ? `<option value=""${value === "" ? " selected" : ""}>—</option>` : ""}${x.options
         .map((o, i) => `<option value="${i}"${String(i) === String(value) ? " selected" : ""}>${esc(o.label)}</option>`)
@@ -1101,11 +1101,11 @@ export class SchedulerCard extends HTMLElement {
     const tr = (k, v) => this._t(k, v);
     return list.map((a) => ({
       ...a,
-      key: a.vars ? `${actionKey(a.service, a.data)}#${a.vars.map((x) => x.field).join(",")}` : a.input ? `${a.service}#${a.input.field}` : actionKey(a.service, a.data),
+      key: a.vars && !a.read ? `${actionKey(a.service, a.data)}#${a.vars.map((x) => x.field).join(",")}` : a.input ? `${a.service}#${a.input.field}` : actionKey(a.service, a.data),
       label: a.name
         ? a.name
         : a.vars
-          ? `${actionInfo(this._hass, tr, this._loc(), { service: a.service, data: {} }, entityId).label}…`
+          ? `${actionInfo(this._hass, tr, this._loc(), { service: a.service, data: {} }, entityId).label}${a.read ? "" : "…"}`
           : a.input
           ? `${this._t(a.input.field === "temperature" ? "act_temperature" : a.input.field === "position" ? "act_position" : "act_value")}…`
           : actionInfo(this._hass, tr, this._loc(), a, entityId).label,
@@ -1264,8 +1264,13 @@ export class SchedulerCard extends HTMLElement {
     const a = at && item.timeslots?.[at.i]?.actions?.[0];
     if (!a) return null;
     const from = actionKey(a.service, a.service_data);
-    if (!options.some((o) => o.key === from && !o.vars)) return null;
-    return { from, action: from, value: "" };
+    const list = options.filter((o) => !o.vars || o.read);
+    // A light's own settings (« On 20 % ») are fields of its action: listed here as a value of their own.
+    if (!list.some((o) => o.key === from)) {
+      if (!options.some((o) => o.read && o.service === a.service)) return null;
+      list.unshift(...this._labelled([{ service: a.service, data: a.service_data || {} }], a.entity_id || m.target));
+    }
+    return { from, action: from, value: "", options: list };
   }
 
   // Every slot holding the default value takes the new one, entity by entity; the others are left as they are. An
@@ -1274,7 +1279,7 @@ export class SchedulerCard extends HTMLElement {
     const d = e.dflt;
     if (!d || d.action === d.from) return null;
     const act = this._actionData(
-      e.options.find((o) => o.key === d.action && !o.vars),
+      d.options.find((o) => o.key === d.action),
       d.value,
     );
     if (!act) return "err_action";
@@ -1290,7 +1295,7 @@ export class SchedulerCard extends HTMLElement {
     const d = this._edit?.dflt;
     // A slot moved to other days is saved as a schedule of its own: this one's default is not changed then
     if (!d || this._newFromSlot(this._edit)) return "";
-    const options = this._edit.options.filter((o) => !o.vars);
+    const { options } = d;
     const opt = options.find((o) => o.key === d.action);
     const sel = `<select id="sc-dflt" data-dfield="action">${options
       .map((o) => `<option value="${esc(o.key)}"${o.key === d.action ? " selected" : ""}>${esc(o.label)}</option>`)
@@ -1307,6 +1312,8 @@ export class SchedulerCard extends HTMLElement {
   _slotOptions(item, target) {
     const entityActions = this._labelled(this._entityActions(target), target);
     const varsOf = (a) => {
+      // An action of `customize` stored as it is (« Dim ») stays that one, not a light's action with its settings.
+      if (entityActions.some((o) => !o.vars && o.key === actionKey(a?.service, a?.service_data))) return null;
       let best = null;
       for (const o of entityActions) {
         const r = o.vars && matchVars(o, a?.service, a?.service_data);
@@ -1332,6 +1339,10 @@ export class SchedulerCard extends HTMLElement {
     if (from) {
       const p = { ...JSON.parse(JSON.stringify(from)), entity };
       if (!options.some((o) => o.key === p.action)) {
+        // The same action, as this entity has it: a brightness stored as it is, on a light with fields for it.
+        const act = this._actionData(perOptions.get(from.entity)?.options.find((o) => o.key === from.action), from.value, from);
+        const v = act && varsOf({ service: act.service, service_data: act.data });
+        if (v) return Object.assign(p, { action: v.key, value: "", vals: v.vals, keep: { key: v.key, data: v.keep, vals: { ...v.vals } } });
         p.action = options[0]?.key || "";
         const opt = options[0];
         p.value = opt?.input ? String(opt.input.min) : "";

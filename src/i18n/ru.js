@@ -176,4 +176,7 @@ export default {
   sort_state: "Активные сначала",
   time_step: "Шаг времени",
   exclude_tags: "Скрытые теги",
+  brightness: "Яркость",
+  color_temperature: "Цветовая температура",
+  effect: "Эффект",
 };

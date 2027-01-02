@@ -121,7 +121,7 @@ test("a slot whose entities have different actions is edited entity by entity, k
   click(el, { action: "change-entities" });
   input(el, { pent: "1" }, "light.porch");
   r = el._slotsAfterEdit(e);
-  eq(r.slots[0].actions.at(-1), { service: "light.turn_on", entity_id: "light.porch", service_data: { brightness: 255 } });
+  eq(r.slots[0].actions.at(-1), { service: "light.turn_on", entity_id: "light.porch", service_data: { brightness_pct: 100 } });
 });
 
 test("a slot whose entities share the action keeps a single Action field, its stored actions sent back", async () => {
